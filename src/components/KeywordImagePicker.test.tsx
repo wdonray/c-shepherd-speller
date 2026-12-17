@@ -217,13 +217,15 @@ describe('KeywordImagePicker', () => {
     renderPicker()
     openDialog()
     // Radix attaches its document pointerdown listener on a timer tick and
-    // defers the outside-pointerdown close until the matching click lands.
+    // defers the outside-pointerdown close until the matching click lands;
+    // for untrusted (synthetic) clicks it defers one tick further.
     await new Promise((resolve) => setTimeout(resolve, 0))
     const overlay = document.querySelector('[data-slot="dialog-overlay"]')
     expect(overlay).not.toBeNull()
     fireEvent.pointerDown(overlay!)
+    fireEvent.pointerUp(overlay!)
     fireEvent.click(overlay!)
-    expect(screen.queryByRole('dialog', { name: 'Keyword image' })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Keyword image' })).not.toBeInTheDocument())
   })
 
   it('closes with the close button', () => {
