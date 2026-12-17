@@ -139,15 +139,7 @@ export default function SentencePicker({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger}
-      <DialogContent
-        ref={dialogRef}
-        showCloseButton={false}
-        className="max-h-[85vh] overflow-y-auto"
-        onOpenAutoFocus={(e) => {
-          // Focus is managed by the effect above (first radio, else close button).
-          e.preventDefault()
-        }}
-      >
+      <DialogContent ref={dialogRef} showCloseButton={false} className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between gap-4">
             <DialogTitle className="text-lg font-bold text-ink">Example sentences for &ldquo;{word}&rdquo;</DialogTitle>
