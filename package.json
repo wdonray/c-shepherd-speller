@@ -1,6 +1,6 @@
 {
   "name": "c-shepherd-speller",
-  "version": "0.124.8",
+  "version": "0.124.9",
   "private": true,
   "scripts": {
     "dev": "next dev",
