@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BookOpenText, LayoutGrid, Presentation } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LandingHeader } from '@/components/landing/LandingHeader'
 import { LandingFooter } from '@/components/landing/LandingFooter'
@@ -15,17 +14,14 @@ export const metadata: Metadata = {
 
 const STEPS = [
   {
-    icon: BookOpenText,
     title: "Pick the week's patterns",
     body: 'Type in the spelling patterns you are teaching, like a_e, ai, and ay for the long a sound.',
   },
   {
-    icon: LayoutGrid,
     title: 'Add your words',
     body: 'Sort words under each pattern. Flag the irregular words that break the rule.',
   },
   {
-    icon: Presentation,
     title: 'Display the chart',
     body: 'Project one clear chart during your lesson. Every word is visible at once, grouped so the pattern jumps out.',
   },
@@ -45,26 +41,29 @@ export default function LandingPage() {
       <main>
         {/* Hero */}
         <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:pt-20">
-          <div className="mx-auto max-w-3xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <p className="text-[15px] font-bold uppercase tracking-wide text-leaf-deep">
               A spelling tool for elementary teachers
             </p>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
               Teach spelling by pattern. Show it on a chart the whole class can read.
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
               PatternSpell helps you build spelling lists organized by phonics pattern and display them as one clear
               chart on your projector or smartboard.
             </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
               <Button asChild size="lg" className="w-full px-8 sm:w-auto">
                 <Link href="/auth/signin">Get started free</Link>
               </Button>
-              <Button asChild size="lg" variant="secondary" className="w-full px-8 sm:w-auto">
-                <Link href="/auth/signin">Log in</Link>
-              </Button>
+              <Link
+                href="/auth/signin"
+                className="py-2 text-[15px] font-semibold text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
+              >
+                Log in
+              </Link>
             </div>
-            <p className="mt-4 text-[14px] text-muted-foreground">
+            <p className="mt-4 text-[15px] text-muted-foreground">
               Free for teachers 18 and older. Sign in with Google or email.
             </p>
           </div>
@@ -76,21 +75,16 @@ export default function LandingPage() {
         {/* How it works */}
         <section id="how-it-works" className="border-t border-line bg-card">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-            <h2 className="text-center text-3xl font-extrabold tracking-tight">How it works</h2>
+            <h2 className="text-center text-3xl font-bold tracking-tight">How it works</h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-[17px] leading-7 text-muted-foreground">
               Three steps, once a week. No printing, no cutting, no rewriting the same words on the board.
             </p>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
               {STEPS.map((step, index) => (
-                <div key={step.title} className="rounded-2xl border border-line bg-paper p-6">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-leaf-soft text-leaf-deep">
-                      <step.icon className="size-6" aria-hidden="true" />
-                    </span>
-                    <span className="text-[14px] font-bold text-muted-foreground">Step {index + 1}</span>
-                  </div>
-                  <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
-                  <p className="mt-2 text-[16px] leading-7 text-muted-foreground">{step.body}</p>
+                <div key={step.title} className="border-t border-line pt-5">
+                  <span className="text-[15px] font-bold text-muted-foreground">Step {index + 1}</span>
+                  <h3 className="mt-2 text-xl font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-[17px] leading-7 text-muted-foreground">{step.body}</p>
                 </div>
               ))}
             </div>
@@ -101,7 +95,7 @@ export default function LandingPage() {
         <section id="who-its-for" className="border-t border-line">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
-              <h2 className="text-center text-3xl font-extrabold tracking-tight">Made for pattern teachers</h2>
+              <h2 className="text-center text-3xl font-bold tracking-tight">Made for pattern teachers</h2>
               <p className="mt-5 text-[17px] leading-8 text-muted-foreground">
                 PatternSpell is for elementary teachers and homeschool educators who teach spelling through phonics
                 patterns. It works with any program: CKLA, Fundations, UFLI, Words Their Way, or your own sequence.
@@ -119,7 +113,7 @@ export default function LandingPage() {
         <section className="border-t border-line bg-card">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
-              <h2 className="text-center text-3xl font-extrabold tracking-tight">Why patterns beat memorizing</h2>
+              <h2 className="text-center text-3xl font-bold tracking-tight">Why patterns beat memorizing</h2>
               <p className="mt-5 text-[17px] leading-8 text-muted-foreground">
                 One pattern learned is dozens of words spelled. When students see words grouped by a shared spelling
                 pattern, they learn the rule behind the words and can spell new words they have never seen. Memorizing a
@@ -137,8 +131,8 @@ export default function LandingPage() {
         <section className="border-t border-line">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
             <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-card p-6 sm:p-8">
-              <h2 className="text-2xl font-extrabold tracking-tight">What PatternSpell is not</h2>
-              <ul className="mt-4 list-disc space-y-2 pl-5 text-[16px] leading-7 text-muted-foreground">
+              <h2 className="text-2xl font-bold tracking-tight">What PatternSpell is not</h2>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-[17px] leading-7 text-muted-foreground">
                 <li>Not a game site. There is nothing here for students to click through.</li>
                 <li>Not a replacement for your phonics curriculum.</li>
                 <li>
@@ -153,7 +147,7 @@ export default function LandingPage() {
         {/* Final CTA */}
         <section className="border-t border-line bg-leaf-soft">
           <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:py-20">
-            <h2 className="text-3xl font-extrabold tracking-tight">Ready for a clearer spelling lesson?</h2>
+            <h2 className="text-3xl font-bold tracking-tight">Ready for a clearer spelling lesson?</h2>
             <p className="mx-auto mt-3 max-w-xl text-[17px] leading-7 text-muted-foreground">
               Build your first pattern chart in minutes. Free for teachers.
             </p>
