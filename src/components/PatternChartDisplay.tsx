@@ -136,10 +136,33 @@ export default function PatternChartDisplay({
     const teachable = isPrint ? list.patterns.filter((p) => !p.isLocked) : list.patterns
 
     // Most common spelling first; patterns without a frequency sort last.
+    // Deliberate since issue #98: the order itself teaches students which
+    // spelling to try first, so it intentionally differs from the editor
+    // order when frequencies differ. The chart labels that order under the
+    // title (see ordersByFrequency below) so the reordering is never silent.
     const columns = [...teachable].sort((a, b) => frequencySortLevel(b.frequency) - frequencySortLevel(a.frequency))
     const allLocked = columns.length > 0 && columns.every((p) => p.isLocked)
     return { columns, allLocked }
   }, [list, isPrint])
+
+  // The frequency order only reorders anything when two columns sit at
+  // different levels (no frequency counts as its own last level). Only then
+  // does the chart carry the "Most common spelling first" label under the
+  // title; when every column shares a level the order matches the editor
+  // and the label would be noise on the projector. The printed poster stays
+  // clean paper, so the label is present-mode only.
+  const ordersByFrequency =
+    !isPrint && columns.length > 1 && new Set(columns.map((p) => frequencySortLevel(p.frequency))).size > 1
+
+  /** The rule a column shows: the classroom's rule wins over the pattern's own. */
+  const effectiveRule = (pattern: SpellingPattern) => classRules?.[pattern.pattern] ?? pattern.rule
+
+  // Design audit finding 8: an empty "No rule yet" box is dead weight on the
+  // projector, so empty slots render no visible box. When another unlocked
+  // column does show a rule, the empty column still reserves the slot's
+  // height invisibly so the word chips stay level and adding a rule later
+  // does not shift the column (the alignment issue #370 protected).
+  const anyRule = columns.some((p) => !p.isLocked && effectiveRule(p))
 
   // Print keeps the old side-by-side flex row sizing; present-mode columns
   // are grid items, so no inline flex sizing applies.
@@ -210,22 +233,23 @@ export default function PatternChartDisplay({
    */
   const renderRuleDisplay = (pattern: SpellingPattern) => {
     if (isPrint) return null
-    const rule = classRules?.[pattern.pattern] ?? pattern.rule
+    const rule = effectiveRule(pattern)
     const isClassRule = classRules?.[pattern.pattern] !== undefined
-    // Issue #370: a visible empty placeholder keeps every column the same
-    // size when a pattern has no rule; the dashed border marks it as an
-    // empty slot rather than a real rule. Issue #410: the empty slot gets
-    // the same pencil so a rule can be added from here too. Issue #411: the
-    // empty slot still shows the label so columns line up with filled slots.
-    const content = !rule ? (
-      <figure className="mt-3 border-l-4 border-dashed border-line bg-background/50 px-3 py-2 text-left">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">The rule:</p>
-          {renderRuleEditor(pattern, rule)}
-        </div>
-        <p className="text-lg font-bold text-muted-foreground">No rule yet</p>
-      </figure>
-    ) : (
+    if (!rule) {
+      // Design audit finding 8 supersedes the visible empty placeholder
+      // (issues #370/#411): no "No rule yet" box on the projector. The
+      // pencil that adds a rule from here (issue #410) moves to the column
+      // header buttons. When a sibling column shows a rule, reserve the
+      // filled slot's height invisibly (label row plus one rule line plus
+      // padding) so the word chips stay level across columns.
+      if (!anyRule) return null
+      return (
+        <AnimatedRuleSlot show={showRules}>
+          <div aria-hidden="true" data-testid="rule-slot-reserved" className="mt-3 h-[88px]" />
+        </AnimatedRuleSlot>
+      )
+    }
+    const content = (
       <figure className="mt-3 border-l-4 border-sun bg-sun/15 px-3 py-2 text-left">
         <figcaption className="flex items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
           <span>{isClassRule ? 'Our class figured out:' : 'The rule:'}</span>
@@ -404,16 +428,25 @@ export default function PatternChartDisplay({
             <h2 className={cn('text-2xl font-extrabold', pattern.pattern ? 'text-ink' : 'text-muted-foreground')}>
               {pattern.pattern || 'Untitled pattern'}
             </h2>
-            {(onToggleLock != null || onSaveVideos != null || onToggleFrequency != null) && !isPrint && (
-              <div
-                data-testid="pattern-header-buttons"
-                className="mt-1 flex min-h-[44px] items-center justify-center gap-2"
-              >
-                {renderLockToggle(pattern)}
-                {renderFrequencyToggle(pattern)}
-                {renderVideoButton(pattern)}
-              </div>
-            )}
+            {(onToggleLock != null ||
+              onSaveVideos != null ||
+              onToggleFrequency != null ||
+              (onSaveRule != null && !effectiveRule(pattern))) &&
+              !isPrint && (
+                <div
+                  data-testid="pattern-header-buttons"
+                  className="mt-1 flex min-h-[44px] items-center justify-center gap-2"
+                >
+                  {renderLockToggle(pattern)}
+                  {renderFrequencyToggle(pattern)}
+                  {renderVideoButton(pattern)}
+                  {/* Design audit finding 8: with no empty rule box to hold
+                      it, the add-a-rule pencil (issue #410) sits with the
+                      other header buttons. A pattern with a rule keeps its
+                      pencil in the rule callout instead. */}
+                  {!effectiveRule(pattern) && renderRuleEditor(pattern, undefined)}
+                </div>
+              )}
           </div>
           {/* Issue #379: the pattern's target sound always reads under the
               pattern name. Present-mode projector size keeps it subtle but
@@ -546,6 +579,9 @@ export default function PatternChartDisplay({
     <div className={cn('force-light w-full rounded-[20px] bg-background p-6 sm:p-10', isPrint && 'print-chart')}>
       <div className="mb-8 text-center">
         <p className="text-[30px] font-extrabold text-ink">{list.name || 'Untitled list'}</p>
+        {ordersByFrequency && (
+          <p className="mt-1 text-sm font-semibold text-muted-foreground">Most common spelling first</p>
+        )}
       </div>
 
       {columns.length === 0 ? (
