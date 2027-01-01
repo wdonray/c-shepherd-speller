@@ -18,6 +18,11 @@ function PrintSkeleton() {
       aria-label="Loading print preview"
       aria-busy="true"
     >
+      {/* Screen-only toolbar placeholder, same height as the loaded row. */}
+      <div className="mb-6 flex items-center justify-between" aria-hidden="true">
+        <div className="h-11 w-24 animate-pulse rounded-2xl bg-line/40" />
+        <div className="h-11 w-24 animate-pulse rounded-2xl bg-line/60" />
+      </div>
       <div className="h-8 w-2/3 animate-pulse rounded-lg bg-line/60" aria-hidden="true" />
       <div className="mt-6 flex flex-col gap-6 lg:flex-row" aria-hidden="true">
         {[0, 1, 2].map((i) => (
@@ -37,7 +42,10 @@ function PrintSkeleton() {
 
 /**
  * Print view for one word list: renders the pattern chart as a
- * non-interactive poster and opens the print dialog once it loads.
+ * non-interactive poster and opens the print dialog once it loads. A
+ * screen-only toolbar (Back, Print) sits above the poster so a teacher
+ * who cancels the dialog is not stranded; print:hidden keeps it off
+ * the printed page.
  */
 export default function PrintPage({ listId }: { listId: string }) {
   const [loadState, setLoadState] = useState<LoadState>('loading')
@@ -104,6 +112,12 @@ export default function PrintPage({ listId }: { listId: string }) {
 
   return (
     <div className="print-page mx-auto w-full max-w-6xl px-4 py-8">
+      <div className="mb-6 flex items-center justify-between print:hidden">
+        <Button variant="secondary" asChild>
+          <Link href={`/lists/${encodeURIComponent(listId)}`}>Back</Link>
+        </Button>
+        <Button onClick={() => window.print()}>Print</Button>
+      </div>
       <PatternChartDisplay list={list} variant="print" />
     </div>
   )
