@@ -8,16 +8,9 @@ import { Card } from '@/components/ui/card'
 import { getLists, LISTS_CHANGED_EVENT } from '@/lib/lists-api'
 import { HttpError } from '@/lib/error-toast'
 import { getActivity, greetingForHour, timeAgo, type ActivityEvent } from '@/lib/activity'
-import { getFeaturedVideos, searchSongVideos, PATTERN_VIDEOS, type PatternVideoEntry } from '@/data/pattern-videos'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { useBlockedVideos } from '@/hooks/useBlockedVideos'
-import type { WordList, PatternVideo } from '@/models/WordList'
+import type { WordList } from '@/models/WordList'
 import WordListCard from './WordListCard'
-import PatternVideoModal from './PatternVideoModal'
-import SongVideoCard from './SongVideoCard'
 import { PatternMark } from './PatternMark'
-import { GhostText } from './ui/ghost-text'
 import { reportError } from '@/lib/report-error'
 
 interface DashboardProps {
@@ -40,11 +33,7 @@ const GETTING_STARTED_STEPS = [
   },
 ]
 
-/**
- * Intro paragraph for the getting-started guide. Shared with the skeleton
- * below so the skeleton's line-highlight placeholder wraps at exactly the
- * same points as the real copy at every viewport width (issue #349).
- */
+/** Intro paragraph for the getting-started guide (shown only before the first list). */
 const GETTING_STARTED_INTRO =
   'One pattern learned is dozens of words spelled. When students see words grouped by a shared spelling pattern, they learn the rule behind the words and can spell new words they have never seen. PatternSpell works with the program you already teach: CKLA, Fundations, UFLI, Words Their Way, or your own sequence.'
 
@@ -118,8 +107,10 @@ function RecentActivity({ events }: { events: ActivityEvent[] }) {
 }
 
 /**
- * Teacher dashboard: greeting, quick actions, lists, getting started guide,
- * and recent activity.
+ * Teacher dashboard: greeting, one primary action (New list, with
+ * Practice and Present demoted beside it), lists, and recent activity.
+ * The getting started guide shows only before the first list exists, and
+ * song videos are one quiet link to /videos, not a browse section.
  *
  * The lists section previews the teacher's three most recently used lists.
  * Recency comes from the activity log (practiced, presented, created,
@@ -136,33 +127,13 @@ function lastActivityAt(list: WordList, events: ActivityEvent[]): number {
 }
 
 /**
- * Shared dashboard skeleton (issues #341, #349). Used by Dashboard itself
- * and by the /home page-level loading state so both skeletons are
- * geometrically identical to each other and to the loaded layout.
- *
- * Every block mirrors the loaded component's exact box geometry for the
- * common case (a teacher with 1-3 lists, each with 1-4 patterns):
- * - header: greeting (text-3xl) + quick actions (size="lg" buttons, h-14)
- * - lists header: h2 (text-2xl) + "View all lists" button (default size, h-11)
- * - list cards: the real Card with the accent bar (h-2), title + badge row,
- *   count line, pattern-preview grid (same columns, tile padding, gaps, and
- *   3-segment power-bar placeholders as WordListCard), and the two action
- *   buttons (size="sm", h-9). The preview shows 2 tiles: at every width that
- *   is exactly one row for lists with 1-2 patterns (the seeded e2e shape);
- *   lists with 3-4 patterns wrap to a second row on narrow screens, which a
- *   skeleton cannot know in advance.
- * - getting started: GhostText placeholders carry the real copy, so the h2,
- *   intro paragraph, and step cards wrap exactly like the loaded text at
- *   every viewport width
- * - song videos: the spotlight layout is fixed, so the skeleton mirrors it
- *   exactly: the h2, the subline, the search box placeholder, three card
- *   placeholders (thumbnail, title line, channel line), and the browse-all
- *   button placeholder
- *
- * Inherent approximations (unknowable while loading): the exact list count,
- * badge wrapping on long titles, the "+N more" line past 4 patterns, and the
- * "showing three most recently used" subline past 3 lists. The song-video
- * card titles wrap to two lines on long titles; the skeleton shows one.
+ * Dashboard skeleton. Mirrors the loaded layout for the common case (a
+ * returning teacher with 1-3 lists): greeting plus the primary New list
+ * action with Practice and Present demoted beside it, then the lists
+ * header and card grid. The getting-started guide and the quiet song
+ * videos link are not mirrored: the guide only appears for a teacher
+ * with no lists, which the skeleton cannot know in advance, and guessing
+ * either way would shift the page for the other group.
  */
 export function DashboardSkeleton() {
   return (
@@ -170,10 +141,10 @@ export function DashboardSkeleton() {
       {/* Header: matches the loaded greeting + quick action row */}
       <div className="flex flex-wrap items-center justify-between gap-3" aria-hidden="true">
         <div className="h-9 w-64 animate-pulse rounded-xl bg-line/60" />
-        <div className="flex flex-wrap gap-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-14 w-32 animate-pulse rounded-2xl bg-line/60" />
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="h-14 w-32 animate-pulse rounded-2xl bg-line/60" />
+          <div className="h-11 w-24 animate-pulse rounded-xl bg-line/40" />
+          <div className="h-11 w-24 animate-pulse rounded-xl bg-line/40" />
         </div>
       </div>
       {/* My word lists: matches the loaded section (header row + card grid) */}
@@ -218,150 +189,12 @@ export function DashboardSkeleton() {
           ))}
         </div>
       </div>
-      {/* Song videos: matches the loaded spotlight (h2 + subline + search + 3 cards + browse-all) */}
-      <div className="space-y-4" aria-hidden="true">
-        <div>
-          <div className="h-8 w-48 animate-pulse rounded-xl bg-line/60" />
-          <div className="mt-1 h-5 w-96 max-w-full animate-pulse rounded-lg bg-line/40" />
-        </div>
-        <div className="max-w-md space-y-1.5">
-          <div className="h-5 w-36 animate-pulse rounded-lg bg-line/40" />
-          <div className="h-12 w-full animate-pulse rounded-xl bg-line/40" />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="overflow-hidden rounded-[20px] border-2 border-line">
-              <div className="aspect-video w-full animate-pulse bg-line/60" />
-              <div className="space-y-2 p-4">
-                <div className="h-5 w-full animate-pulse rounded-lg bg-line/60" />
-                <div className="h-4 w-1/2 animate-pulse rounded-lg bg-line/40" />
-                <div className="h-4 w-2/3 animate-pulse rounded-lg bg-line/40" />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="h-11 w-56 animate-pulse rounded-2xl bg-line/40" />
-      </div>
-      {/* Getting started: matches the loaded section (h2 + intro + 3 cards) */}
-      <div className="space-y-4" aria-hidden="true">
-        <h2 className="text-2xl font-bold">
-          <GhostText text="Getting started with pattern-based spelling" highlightClassName="bg-line/60" />
-        </h2>
-        <p className="max-w-3xl">
-          <GhostText text={GETTING_STARTED_INTRO} highlightClassName="bg-line/40" />
-        </p>
-        <div className="grid gap-4 md:grid-cols-3">
-          {GETTING_STARTED_STEPS.map((step) => (
-            <Card key={step.title} className="p-6">
-              <div className="mb-4 size-10 animate-pulse rounded-full bg-line/60" />
-              <h3 className="mb-2 text-lg font-bold">
-                <GhostText text={step.title} highlightClassName="bg-line/60" />
-              </h3>
-              <p className="text-sm">
-                <GhostText text={step.text} highlightClassName="bg-line/40" />
-              </p>
-            </Card>
-          ))}
-        </div>
-      </div>
     </div>
-  )
-}
-
-/**
- * Song video spotlight (issues #401, #439): three featured picks plus one
- * search box instead of the old chip wall, with a single "Browse all" link
- * to the full /videos catalog. A card opens the player modal in
- * browse-only mode (no attach or hide here; signed-in teachers get the
- * add-to-list flow, issue #449). The collection is static local data, so
- * it renders with no loading state of its own; the teacher's hidden videos
- * (issue #443) arrive via props from Dashboard, which gates its skeleton
- * on them so the card count never changes after first paint.
- */
-function SongVideosSection({
-  blockedVideoIds,
-  onHideVideo,
-  canAddToList,
-}: {
-  /** Video IDs the teacher has hidden; filtered out of the spotlight. */
-  blockedVideoIds: Set<string>
-  /** Hide a video for this teacher; undefined for signed-out visitors. */
-  onHideVideo: ((video: { videoId: string; title: string; channel?: string }) => void) | undefined
-  /** Signed-in teachers get the "Add to list" flow in the player modal. */
-  canAddToList: boolean
-}) {
-  const [query, setQuery] = useState('')
-  const [playing, setPlaying] = useState<{ videos: PatternVideo[]; startId: string } | null>(null)
-
-  const visible = PATTERN_VIDEOS.filter((entry) => !blockedVideoIds.has(entry.videoId))
-  const matches = query.trim() ? searchSongVideos(query).filter((entry) => !blockedVideoIds.has(entry.videoId)) : null
-  const shown = (matches ?? getFeaturedVideos().filter((entry) => !blockedVideoIds.has(entry.videoId))).slice(0, 3)
-
-  const browseHref = query.trim() ? `/videos?q=${encodeURIComponent(query.trim())}` : '/videos'
-  const browseLabel = matches ? `See all ${matches.length} matching videos` : `Browse all ${visible.length} song videos`
-
-  const playEntry = (entry: PatternVideoEntry) => {
-    setPlaying({
-      videos: shown.map((e) => ({
-        videoId: e.videoId,
-        title: e.title,
-        channel: e.channel,
-        source: 'curated' as const,
-      })),
-      startId: entry.videoId,
-    })
-  }
-
-  return (
-    <section aria-label="Song videos" className="space-y-4">
-      <div>
-        <h2 className="text-2xl font-bold">Song videos</h2>
-        <p className="text-sm text-muted-foreground">
-          Phonics songs for spelling patterns. Pick one to play it, or add it to a pattern in one of your spelling
-          lists.
-        </p>
-      </div>
-      <div className="max-w-md space-y-1.5">
-        <Label htmlFor="song-video-search">Search song videos</Label>
-        <Input
-          id="song-video-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Song title, channel, or pattern (ai, sh, ar)"
-        />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((entry) => (
-          <SongVideoCard
-            key={entry.videoId}
-            entry={entry}
-            onPlay={playEntry}
-            onHide={onHideVideo ? (video) => onHideVideo(video) : undefined}
-          />
-        ))}
-      </div>
-      <div>
-        <Button variant="secondary" asChild>
-          <Link href={browseHref}>{browseLabel}</Link>
-        </Button>
-      </div>
-      {playing && (
-        <PatternVideoModal
-          title="Song videos"
-          videos={playing.videos}
-          startPlayingId={playing.startId}
-          canAddToList={canAddToList}
-          onClose={() => setPlaying(null)}
-        />
-      )}
-    </section>
   )
 }
 
 export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
   const { data: session, status } = useSession()
-  const { blockedVideoIds, blockVideo, userId, isLoaded: blockedLoaded } = useBlockedVideos()
   const [lists, setLists] = useState<WordList[]>([])
   const [listsLoading, setListsLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -428,14 +261,11 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
   const firstName = session?.user?.name?.trim().split(/\s+/)[0]
   const greeting = `${greetingForHour(new Date().getHours())}${firstName ? `, ${firstName}` : ''}`
 
-  // The hidden-video list changes the browse card count, so it resolves
-  // inside the same loading state as the lists: a second fetch after first
-  // paint would shift the page (issue #443). The skeleton also stays up
-  // while the session is still resolving (issue #480): the blocked-video
-  // load only starts once the session is authenticated, so rendering the
-  // dashboard on the lists alone would flash the skeleton back when the
-  // session flips.
-  const loading = listsLoading || status === 'loading' || (status === 'authenticated' && !blockedLoaded)
+  // The skeleton stays up while the session is still resolving (issue
+  // #480) so the greeting never paints without the teacher's name and
+  // then shifts when the session lands.
+  const loading = listsLoading || status === 'loading'
+  const hasLists = lists.length > 0
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
@@ -453,17 +283,19 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-3xl font-bold">{greeting}</h1>
-            <section aria-label="Quick actions" className="flex flex-wrap gap-3">
-              <Button size="lg" onClick={onNewList}>
-                New list
-              </Button>
-              <Button size="lg" variant="sunny" asChild>
-                <Link href="/practice">Practice</Link>
-              </Button>
-              <Button size="lg" variant="secondary" asChild>
-                <Link href="/display">Present</Link>
-              </Button>
-            </section>
+            {hasLists && (
+              <section aria-label="Quick actions" className="flex flex-wrap items-center gap-3">
+                <Button size="lg" onClick={onNewList}>
+                  New list
+                </Button>
+                <Button variant="ghost" asChild>
+                  <Link href="/practice">Practice</Link>
+                </Button>
+                <Button variant="ghost" asChild>
+                  <Link href="/display">Present</Link>
+                </Button>
+              </section>
+            )}
           </div>
 
           <section aria-label="My word lists" className="space-y-4">
@@ -481,23 +313,18 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
               )}
             </div>
             {lists.length === 0 ? (
-              <div className="space-y-6">
-                <Button size="lg" onClick={onNewList}>
+              <Card className="mx-auto max-w-3xl p-8 text-center">
+                <PatternMark label="PatternSpell logo" className="mx-auto mb-6 size-28" />
+                <h3 className="mb-2 text-2xl font-bold">No word lists yet</h3>
+                <p className="mx-auto mb-6 max-w-xl text-muted-foreground">
+                  Group words by the spelling pattern for a target sound. For the long a sound, you might create
+                  patterns for a_e (cake, bake), ai (rain, pain), and ay (day, play). Then present the chart to your
+                  class, with every word visible at once.
+                </p>
+                <Button size="lg" onClick={onNewList} className="self-center">
                   Create your first list
                 </Button>
-                <Card className="mx-auto max-w-3xl p-8 text-center">
-                  <PatternMark label="PatternSpell logo" className="mx-auto mb-6 size-28" />
-                  <h3 className="mb-2 text-2xl font-bold">No word lists yet</h3>
-                  <p className="mx-auto mb-6 max-w-xl text-muted-foreground">
-                    Group words by the spelling pattern for a target sound. For the long a sound you might create
-                    patterns for a_e (cake, bake), ai (rain, pain), and ay (day, play). Mark irregular spellings as odd
-                    ducks.
-                  </p>
-                  <Button size="lg" onClick={onNewList} className="self-center">
-                    Create your first list
-                  </Button>
-                </Card>
-              </div>
+              </Card>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[...lists]
@@ -510,13 +337,17 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
             )}
           </section>
 
-          <SongVideosSection
-            blockedVideoIds={blockedVideoIds}
-            onHideVideo={userId ? (video) => void blockVideo(video) : undefined}
-            canAddToList={status === 'authenticated'}
-          />
+          {!hasLists && <GettingStarted />}
 
-          <GettingStarted />
+          <p className="text-sm text-muted-foreground">
+            <Link
+              href="/videos"
+              className="font-semibold text-sky-deep underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
+            >
+              Browse song videos
+            </Link>{' '}
+            Phonics songs for spelling patterns.
+          </p>
           <RecentActivity events={activity} />
         </>
       )}

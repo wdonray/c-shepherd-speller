@@ -13,6 +13,15 @@ test.describe('authenticated flows', () => {
   })
 
   test('home shows the teacher dashboard', async ({ page }) => {
+    // Seed a list: with no lists the dashboard shows a single create
+    // action and hides Practice and Present.
+    const response = await page.request.post('/api/lists', {
+      data: {
+        name: `E2E Dashboard ${Date.now()}`,
+        patterns: [{ id: 'p1', sound: 'long a', pattern: 'ai', frequency: 'common', words: ['rain'] }],
+      },
+    })
+    expect(response.ok()).toBe(true)
     await page.goto('/home')
     await expect(page.getByText(/my word lists/i)).toBeVisible()
     await expect(page.getByRole('button', { name: 'New list' })).toBeVisible()
