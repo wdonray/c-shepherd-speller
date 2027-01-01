@@ -921,7 +921,7 @@ describe('VoiceRecorderModal', () => {
     renderModal('cake', { maxSeconds: 2, warningSeconds: 1 })
     fireEvent.click(await screen.findByRole('button', { name: 'Record' }))
     await screen.findByRole('button', { name: 'Stop' })
-    expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent('seconds left')
+    expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent('1 second left')
     await waitFor(() => expect(session.stop).toHaveBeenCalled(), { timeout: 5000 })
     expect(await screen.findByRole('button', { name: 'Save recording' })).toBeInTheDocument()
   })
