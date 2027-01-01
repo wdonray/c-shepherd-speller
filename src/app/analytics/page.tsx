@@ -4,9 +4,16 @@ import { cn } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
+/**
+ * Usage numbers for the owner (design audit finding 26). There is no
+ * owner role in the app, so the page is simply not linked from teacher
+ * navigation (Header menus); it stays reachable by direct URL for the
+ * owner, and its copy stays plain classroom wording either way.
+ */
+
 export const metadata = {
   title: 'Analytics',
-  description: 'Public, privacy-respecting usage statistics for PatternSpell.',
+  description: 'Privacy-respecting usage statistics for PatternSpell.',
 }
 
 function formatDateTime(iso: string): string {
@@ -50,7 +57,7 @@ export default async function AnalyticsPage() {
       {!summary ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            Analytics isn&apos;t configured on this build yet. Check back soon.
+            Usage numbers are not available right now. Check back soon.
           </CardContent>
         </Card>
       ) : (
@@ -61,7 +68,7 @@ export default async function AnalyticsPage() {
                 <div className={cn('h-2 w-full', stat.bar)} aria-hidden="true" />
                 <CardContent className="px-6 pt-6 pb-8 text-center">
                   <div className="text-4xl font-extrabold text-ink">{values[stat.key].toLocaleString()}</div>
-                  <p className="mt-3 text-sm text-muted-foreground">{stat.label}</p>
+                  <p className="mt-3 text-[15px] text-muted-foreground">{stat.label}</p>
                 </CardContent>
               </Card>
             ))}
@@ -70,13 +77,13 @@ export default async function AnalyticsPage() {
           <Card>
             <CardContent className="space-y-3 p-8">
               <h2 className="text-[17px] font-bold text-ink">How these numbers are measured</h2>
-              <p className="text-sm leading-6 text-muted-foreground">
+              <p className="text-[15px] leading-6 text-muted-foreground">
                 Page views count one page load per page per browsing session, and bots are filtered out. List and
                 practice counts come from saved app data: a practice session counts when a student finishes a list, and
                 words practiced counts the words in finished sessions. Numbers are estimates of usage, not exact
                 headcounts. No cookies are set and no raw IP addresses are stored.
               </p>
-              <p className="text-xs text-muted-foreground">Last updated {formatDateTime(summary.fetchedAt)}</p>
+              <p className="text-[13px] text-muted-foreground">Last updated {formatDateTime(summary.fetchedAt)}</p>
             </CardContent>
           </Card>
         </>

@@ -413,13 +413,13 @@ describe('Header', () => {
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/profile')
   })
 
-  it('links to version, analytics, and feedback from the menu', () => {
+  it('links to version and feedback from the menu, with no analytics link for teachers', () => {
     mockSignedIn()
     render(<Header />)
 
     openMenu()
     expect(screen.getByRole('menuitem', { name: 'Version' })).toHaveAttribute('href', '/version')
-    expect(screen.getByRole('menuitem', { name: 'Analytics' })).toHaveAttribute('href', '/analytics')
+    expect(screen.queryByRole('menuitem', { name: 'Analytics' })).not.toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Give feedback' })).toHaveAttribute('href', '/feedback')
   })
 
@@ -816,7 +816,7 @@ describe('Header', () => {
     expect(menu.getByRole('button', { name: /theme:/i })).toBeInTheDocument()
     expect(menu.getByRole('button', { name: /get help/i })).toBeInTheDocument()
     expect(menu.getByRole('link', { name: /version/i })).toHaveAttribute('href', '/version')
-    expect(menu.getByRole('link', { name: /analytics/i })).toHaveAttribute('href', '/analytics')
+    expect(menu.queryByRole('link', { name: /analytics/i })).not.toBeInTheDocument()
     expect(menu.getByRole('button', { name: /sign out/i })).toBeInTheDocument()
   })
 
