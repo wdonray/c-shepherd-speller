@@ -72,7 +72,7 @@ test.describe('hidden videos', () => {
     const dialog = page.getByRole('dialog', { name: 'Song videos for pattern ai' })
     await expect(dialog).toBeVisible()
 
-    const suggestionTitle = 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song'
+    const suggestionTitle = 'When Two Vowels Go Walking (Vowel Teams)'
     const suggestions = dialog.getByRole('region', { name: 'Suggestions' })
     await expect(suggestions.getByText(suggestionTitle)).toBeVisible()
 
