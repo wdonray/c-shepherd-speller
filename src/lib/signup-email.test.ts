@@ -15,6 +15,8 @@ const ENV_KEYS = [
   'AUTH_DYNAMODB_REGION',
   'SIGNUP_SES_ACCESS_KEY_ID',
   'SIGNUP_SES_SECRET_ACCESS_KEY',
+  'FEEDBACK_SES_ACCESS_KEY_ID',
+  'FEEDBACK_SES_SECRET_ACCESS_KEY',
 ]
 
 const SIGNED_UP_AT = new Date('2026-10-20T04:50:00.000Z')
@@ -133,6 +135,50 @@ describe('sendSignupEmail', () => {
 
   it('omits credentials when only one of the pair is set', async () => {
     process.env.SIGNUP_SES_ACCESS_KEY_ID = 'AKID'
+
+    await sendSignupEmail(baseInput)
+
+    expect(lastClientConfig().credentials).toBeUndefined()
+  })
+
+  it('falls back to the feedback SES credentials when the signup pair is unset', async () => {
+    process.env.FEEDBACK_SES_ACCESS_KEY_ID = 'FEEDBACK_AKID'
+    process.env.FEEDBACK_SES_SECRET_ACCESS_KEY = 'FEEDBACK_SECRET'
+
+    await sendSignupEmail(baseInput)
+
+    expect(lastClientConfig().credentials).toEqual({
+      accessKeyId: 'FEEDBACK_AKID',
+      secretAccessKey: 'FEEDBACK_SECRET',
+    })
+  })
+
+  it('prefers the signup credentials when both pairs are set', async () => {
+    process.env.SIGNUP_SES_ACCESS_KEY_ID = 'AKID'
+    process.env.SIGNUP_SES_SECRET_ACCESS_KEY = 'SECRET'
+    process.env.FEEDBACK_SES_ACCESS_KEY_ID = 'FEEDBACK_AKID'
+    process.env.FEEDBACK_SES_SECRET_ACCESS_KEY = 'FEEDBACK_SECRET'
+
+    await sendSignupEmail(baseInput)
+
+    expect(lastClientConfig().credentials).toEqual({ accessKeyId: 'AKID', secretAccessKey: 'SECRET' })
+  })
+
+  it('falls back to the feedback pair when only half the signup pair is set', async () => {
+    process.env.SIGNUP_SES_ACCESS_KEY_ID = 'AKID'
+    process.env.FEEDBACK_SES_ACCESS_KEY_ID = 'FEEDBACK_AKID'
+    process.env.FEEDBACK_SES_SECRET_ACCESS_KEY = 'FEEDBACK_SECRET'
+
+    await sendSignupEmail(baseInput)
+
+    expect(lastClientConfig().credentials).toEqual({
+      accessKeyId: 'FEEDBACK_AKID',
+      secretAccessKey: 'FEEDBACK_SECRET',
+    })
+  })
+
+  it('omits credentials when only one of the feedback pair is set', async () => {
+    process.env.FEEDBACK_SES_ACCESS_KEY_ID = 'FEEDBACK_AKID'
 
     await sendSignupEmail(baseInput)
 
