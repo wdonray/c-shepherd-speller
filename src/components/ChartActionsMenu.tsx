@@ -49,11 +49,11 @@ export default function ChartActionsMenu({
         </SheetHeader>
         <div className="flex flex-col gap-2 px-4">
           <div className="flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border-2 border-line bg-background px-4">
-            <span className="text-[16px] font-bold text-ink">Rules</span>
+            <span className="text-[17px] font-bold text-ink">Rules</span>
             <RulesVisibilityToggle showRules={showRules} onToggle={onToggleRules} showTooltip={false} />
           </div>
           <div className="flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border-2 border-line bg-background px-4">
-            <span className="text-[16px] font-bold text-ink">Word underlines</span>
+            <span className="text-[17px] font-bold text-ink">Word underlines</span>
             <WordUnderlineToggle showUnderlines={showUnderlines} onToggle={onToggleUnderlines} showTooltip={false} />
           </div>
           <SheetClose asChild>
@@ -67,10 +67,10 @@ export default function ChartActionsMenu({
           {/* Renders nothing where the Fullscreen API is unavailable. */}
           <FullscreenButton
             alwaysShowLabel
-            className="min-h-[52px] w-full justify-start gap-3 px-4 text-[16px] font-bold"
+            className="min-h-[52px] w-full justify-start gap-3 px-4 text-[17px] font-bold"
           />
           <div className="rounded-2xl border-2 border-line bg-background p-4">
-            <h3 className="text-[16px] font-bold text-ink">{WHY_CHART_TITLE}</h3>
+            <h3 className="text-[17px] font-bold text-ink">{WHY_CHART_TITLE}</h3>
             <p className="mt-1 text-[15px] leading-6 text-muted-foreground">{WHY_CHART_BODY}</p>
           </div>
         </div>

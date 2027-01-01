@@ -720,7 +720,7 @@ export default function PatternEditor({
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold text-ink">Remove this word?</DialogTitle>
-              <DialogDescription className="text-[14px] text-muted-foreground">
+              <DialogDescription className="text-[15px] text-muted-foreground">
                 {wordPendingDelete && (
                   <>
                     &ldquo;{wordPendingDelete}&rdquo; has an example sentence attached. Removing the word will also
@@ -744,7 +744,7 @@ export default function PatternEditor({
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold text-ink">Check this word</DialogTitle>
-              <DialogDescription className="text-[14px] text-muted-foreground">
+              <DialogDescription className="text-[15px] text-muted-foreground">
                 {mismatchedWord && (
                   <>
                     &ldquo;{mismatchedWord}&rdquo; does not look like it contains the &ldquo;{pattern.pattern}&rdquo;

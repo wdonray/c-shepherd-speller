@@ -202,7 +202,7 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
                         className="h-5 w-5 shrink-0 accent-ink"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[16px] font-bold text-ink">{list.name}</span>
+                        <span className="block truncate text-[17px] font-bold text-ink">{list.name}</span>
                         <span className="block text-[13px] text-muted-foreground">{list.patterns.length} patterns</span>
                       </span>
                     </label>
@@ -215,7 +215,7 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
                       onChange={() => setTarget('new')}
                       className="h-5 w-5 shrink-0 accent-ink"
                     />
-                    <span className="text-[16px] font-bold text-ink">Create a new list</span>
+                    <span className="text-[17px] font-bold text-ink">Create a new list</span>
                   </label>
                 </div>
               </fieldset>
@@ -253,7 +253,7 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
                       <span className="rounded-full bg-line/50 px-2.5 py-0.5 text-[13px] font-bold text-ink">
                         {p.pattern}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[14px] text-muted-foreground">
+                      <span className="min-w-0 flex-1 truncate text-[15px] text-muted-foreground">
                         {p.sound} · {p.words.length} words
                         {isDuplicate && targetList && ` · already in ${targetList.name}`}
                       </span>
@@ -304,7 +304,7 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
 
         {view.name === 'done' && (
           <div className="space-y-4 py-2">
-            <p role="status" className="flex items-start gap-2 text-[16px] font-bold text-ink">
+            <p role="status" className="flex items-start gap-2 text-[17px] font-bold text-ink">
               <CheckIcon className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden="true" />
               Added {view.added} pattern{view.added !== 1 ? 's' : ''} ({view.addedWords} words) to {view.targetName}
             </p>

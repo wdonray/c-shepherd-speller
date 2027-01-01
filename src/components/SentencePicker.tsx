@@ -155,12 +155,12 @@ export default function SentencePicker({
         </DialogHeader>
         <div aria-live="polite">
           {loading ? (
-            <p className="flex items-center gap-2 py-4 text-[14px] text-muted-foreground">
+            <p className="flex items-center gap-2 py-4 text-[15px] text-muted-foreground">
               <span className="size-4 animate-spin rounded-full border-2 border-line border-t-sky" aria-hidden="true" />
               Finding sentences&hellip;
             </p>
           ) : sentences.length === 0 ? (
-            <p className="py-4 text-[14px] text-muted-foreground">
+            <p className="py-4 text-[15px] text-muted-foreground">
               No example sentences found for this word yet. Add your own below.
             </p>
           ) : (
@@ -169,7 +169,7 @@ export default function SentencePicker({
                 <label
                   key={sentence}
                   className={cn(
-                    'flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-[14px] transition',
+                    'flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-[15px] transition',
                     selected === sentence ? 'border-sky bg-sky-soft' : 'border-line hover:border-sky-deep'
                   )}
                 >
@@ -203,7 +203,7 @@ export default function SentencePicker({
                   value={customSentence}
                   onChange={(e) => setCustomSentence(e.target.value)}
                   placeholder={`Write a sentence using "${word}"`}
-                  className="h-10 flex-1 rounded-xl border-2 border-line bg-card px-3 text-[14px] text-ink outline-none placeholder:text-muted-foreground focus-visible:border-sky-deep"
+                  className="h-10 flex-1 rounded-xl border-2 border-line bg-card px-3 text-[15px] text-ink outline-none placeholder:text-muted-foreground focus-visible:border-sky-deep"
                 />
                 <Button
                   size="sm"
@@ -231,7 +231,7 @@ export default function SentencePicker({
           </div>
         )}
         {!loading && source === 'api' && (
-          <p className="mt-3 text-[12px] text-muted-foreground">
+          <p className="mt-3 text-[13px] text-muted-foreground">
             Sentences: Free Dictionary API (dictionaryapi.dev), CC-BY-SA
           </p>
         )}
