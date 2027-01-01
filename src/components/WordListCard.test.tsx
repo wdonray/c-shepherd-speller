@@ -123,10 +123,16 @@ describe('WordListCard', () => {
     expect(onOpen).toHaveBeenCalledWith(list)
   })
 
-  it('renders a Delete button when onDelete is provided', () => {
+  it('renders Delete as a quiet text action when onDelete is provided (design audit finding 10)', () => {
     const onDelete = vi.fn()
     render(<WordListCard list={list} onOpen={vi.fn()} onDelete={onDelete} primaryLabel="Edit list" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    const deleteButton = screen.getByRole('button', { name: 'Delete Week 5: Long A' })
+    // Quiet, not the filled destructive style, and pushed to the row's end
+    // so Edit stays the primary action.
+    expect(deleteButton).toHaveTextContent('Delete')
+    expect(deleteButton).toHaveClass('ml-auto', 'text-destructive')
+    expect(deleteButton.className).not.toContain('bg-chunk-coral')
+    fireEvent.click(deleteButton)
     expect(onDelete).toHaveBeenCalledWith(list)
   })
 
@@ -219,7 +225,7 @@ describe('WordListCard', () => {
       />
     )
     expect(screen.getByRole('link', { name: 'Present chart: Week 5: Long A' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 5: Long A' }))
     expect(onDelete).toHaveBeenCalledWith(list)
   })
 

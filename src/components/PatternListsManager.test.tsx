@@ -232,7 +232,7 @@ describe('PatternListsManager', () => {
     render(<PatternListsManager />)
 
     await screen.findByText('My word lists (2)')
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 5: Long A' }))
 
     expect(screen.getByRole('heading', { name: 'Delete this list?' })).toBeInTheDocument()
     expect(
@@ -256,7 +256,7 @@ describe('PatternListsManager', () => {
     render(<PatternListsManager />)
 
     await screen.findByText('My word lists (1)')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 6' }))
 
     expect(
       screen.getByText('Delete "Week 6" with its 1 pattern and 1 word? This cannot be undone.')
@@ -268,7 +268,7 @@ describe('PatternListsManager', () => {
     render(<PatternListsManager />)
 
     await screen.findByText('My word lists (1)')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 5: Long A' }))
     await screen.findByRole('heading', { name: 'Delete this list?' })
 
     fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
@@ -285,7 +285,7 @@ describe('PatternListsManager', () => {
     render(<PatternListsManager />)
 
     await screen.findByText('My word lists (1)')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 5: Long A' }))
 
     expect(
       screen.getByText('Delete "Week 5: Long A" with its 2 patterns and 3 words? This cannot be undone.')
@@ -297,7 +297,7 @@ describe('PatternListsManager', () => {
     render(<PatternListsManager />)
 
     await screen.findByText('My word lists (1)')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 5: Long A' }))
     fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
 
     await waitFor(() => {
@@ -339,7 +339,7 @@ describe('PatternListsManager', () => {
     )
 
     await screen.findByText('My word lists (1)')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Week 5: Long A' }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
     await waitFor(() => {

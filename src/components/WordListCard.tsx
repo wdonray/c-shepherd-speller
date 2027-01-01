@@ -191,7 +191,16 @@ export default function WordListCard({
             </Button>
           )}
           {onDelete && (
-            <Button size="sm" variant="destructive" onClick={() => onDelete(list)}>
+            // Design audit finding 10: Delete is a quiet text action at the
+            // end of the row, not a filled red button competing with Edit.
+            // The parent's confirm dialog still guards the actual delete.
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onDelete(list)}
+              aria-label={`Delete ${list.name}`}
+              className="ml-auto px-3 text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10"
+            >
               Delete
             </Button>
           )}
