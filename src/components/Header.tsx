@@ -2,6 +2,7 @@
 
 import { signOut, useSession } from 'next-auth/react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -62,8 +63,24 @@ function photoButtonContent(avatarImage: string | undefined, initials: string, o
 const PHOTO_BUTTON_CLASS =
   'relative flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-chunk-sky text-base font-bold text-white outline-none transition hover:brightness-110 focus-visible:ring-[3px] focus-visible:ring-ring/60'
 
+// Which header section the current route belongs to, so the filled nav
+// button follows the teacher instead of always sitting on My Spelling
+// Lists. Home is the lists dashboard, so it counts as the lists section.
+// Routes outside the three sections (profile, feedback) fill nothing.
+type NavSection = 'lists' | 'present' | 'videos'
+
+function activeNavSection(pathname: string | null): NavSection | null {
+  if (!pathname) return null
+  const inSection = (base: string) => pathname === base || pathname.startsWith(`${base}/`)
+  if (pathname === '/home' || inSection('/lists')) return 'lists'
+  if (inSection('/display')) return 'present'
+  if (inSection('/videos')) return 'videos'
+  return null
+}
+
 export function Header() {
   const { data: session } = useSession()
+  const pathname = usePathname()
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false)
   const [isImportExportOpen, setIsImportExportOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -229,6 +246,9 @@ export function Header() {
   const accountEmail = session.user.email
   const accountInitials = initialsFor(session.user.name, session.user.email)
   const markImageBroken = () => setAvatarBroken(true)
+  const activeSection = activeNavSection(pathname)
+  const navVariant = (section: NavSection) => (activeSection === section ? undefined : 'secondary')
+  const navCurrent = (section: NavSection) => (activeSection === section ? ('page' as const) : undefined)
 
   return (
     <header className="sticky top-0 z-50 w-full bg-card">
@@ -243,14 +263,20 @@ export function Header() {
         </Link>
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 md:flex">
-            <Button size="sm" asChild>
-              <Link href="/lists">My Spelling Lists</Link>
+            <Button size="sm" variant={navVariant('lists')} asChild>
+              <Link href="/lists" aria-current={navCurrent('lists')}>
+                My Spelling Lists
+              </Link>
             </Button>
-            <Button size="sm" variant="secondary" asChild>
-              <Link href="/display">Present</Link>
+            <Button size="sm" variant={navVariant('present')} asChild>
+              <Link href="/display" aria-current={navCurrent('present')}>
+                Present
+              </Link>
             </Button>
-            <Button size="sm" variant="secondary" asChild>
-              <Link href="/videos">Song videos</Link>
+            <Button size="sm" variant={navVariant('videos')} asChild>
+              <Link href="/videos" aria-current={navCurrent('videos')}>
+                Song videos
+              </Link>
             </Button>
           </div>
           {/*
@@ -387,18 +413,24 @@ export function Header() {
                 <p className="px-2 pt-1 text-xs font-semibold text-muted-foreground">Navigate</p>
                 <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
                   <SheetClose asChild>
-                    <Button size="lg" asChild>
-                      <Link href="/lists">My Spelling Lists</Link>
+                    <Button size="lg" variant={navVariant('lists')} asChild>
+                      <Link href="/lists" aria-current={navCurrent('lists')}>
+                        My Spelling Lists
+                      </Link>
                     </Button>
                   </SheetClose>
                   <SheetClose asChild>
-                    <Button size="lg" variant="secondary" asChild>
-                      <Link href="/display">Present</Link>
+                    <Button size="lg" variant={navVariant('present')} asChild>
+                      <Link href="/display" aria-current={navCurrent('present')}>
+                        Present
+                      </Link>
                     </Button>
                   </SheetClose>
                   <SheetClose asChild>
-                    <Button size="lg" variant="secondary" asChild>
-                      <Link href="/videos">Song videos</Link>
+                    <Button size="lg" variant={navVariant('videos')} asChild>
+                      <Link href="/videos" aria-current={navCurrent('videos')}>
+                        Song videos
+                      </Link>
                     </Button>
                   </SheetClose>
                 </nav>
