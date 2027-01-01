@@ -102,11 +102,22 @@ const basePattern: SpellingPattern = {
   words: ['cake', 'bake'],
 }
 
+/**
+ * Details starts collapsed (design audit finding 9); most tests exercise
+ * the controls inside it, so the shared render opens the disclosure first.
+ * The collapsed default itself is covered by its own tests below, which
+ * render PatternEditor directly.
+ */
+function expandDetails() {
+  fireEvent.click(screen.getByRole('button', { name: /^More details/ }))
+}
+
 function renderEditor(overrides: Partial<SpellingPattern> = {}) {
   const onChange = vi.fn()
   const onRemove = vi.fn()
   const pattern = { ...basePattern, ...overrides }
   const { container } = render(<PatternEditor pattern={pattern} onChange={onChange} onRemove={onRemove} />)
+  expandDetails()
   return { onChange, onRemove, pattern, container }
 }
 
@@ -277,8 +288,10 @@ describe('PatternEditor', () => {
       <PatternEditor pattern={basePattern} onChange={vi.fn()} onRemove={vi.fn()} onSaveRule={onSaveRule} />
     )
     expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument()
-    // Frequency, rule, keyword image, and song videos all render as 56px settings rows.
-    expect(container.querySelectorAll('.min-h-\\[56px\\]')).toHaveLength(4)
+    expandDetails()
+    // Frequency, the disclosure toggle, rule, keyword image, and song
+    // videos all render as 56px settings rows.
+    expect(container.querySelectorAll('.min-h-\\[56px\\]')).toHaveLength(5)
     expect(screen.getByRole('radiogroup', { name: 'Frequency' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add rule for a_e' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Keyword image for pattern a_e' })).toBeInTheDocument()
@@ -288,6 +301,7 @@ describe('PatternEditor', () => {
   it('saves a rule through the details row', async () => {
     const onSaveRule = vi.fn().mockResolvedValue(undefined)
     render(<PatternEditor pattern={basePattern} onChange={vi.fn()} onRemove={vi.fn()} onSaveRule={onSaveRule} />)
+    expandDetails()
     fireEvent.click(screen.getByRole('button', { name: 'Add rule for a_e' }))
     await waitFor(() => {
       expect(screen.getByRole('dialog', { name: 'Rule for a_e' })).toBeInTheDocument()
@@ -994,6 +1008,7 @@ describe('PatternEditor song videos (issue #401)', () => {
     const { rerender } = render(
       <PatternEditor pattern={{ ...basePattern, videos: [video] }} onChange={vi.fn()} onRemove={vi.fn()} />
     )
+    expandDetails()
     expect(screen.getByText('1 video attached')).toBeInTheDocument()
     rerender(
       <PatternEditor
@@ -1062,5 +1077,71 @@ describe('PatternEditor song videos (issue #401)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Manage song videos for pattern ai' }))
     const dialogEl = screen.getByRole('dialog', { name: 'Song videos for pattern ai' })
     expect(within(dialogEl).queryByRole('button', { name: `Hide ${video.title}` })).not.toBeInTheDocument()
+  })
+})
+
+describe('PatternEditor details disclosure (design audit finding 9)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockBlockedVideos()
+    isAudioCaptureSupported.mockReturnValue(true)
+    isRecordingStorageSupported.mockReturnValue(true)
+    hasRecording.mockResolvedValue(false)
+  })
+
+  it('starts collapsed: frequency visible, rule, keyword, videos, delete, and lock hidden', () => {
+    render(<PatternEditor pattern={basePattern} onChange={vi.fn()} onRemove={vi.fn()} onSaveRule={vi.fn()} />)
+    // Frequency stays visible without expanding.
+    expect(screen.getByRole('radiogroup', { name: 'Frequency' })).toBeInTheDocument()
+    const toggle = screen.getByRole('button', { name: 'More details for pattern a_e' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: 'Add rule for a_e' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Keyword image')).not.toBeInTheDocument()
+    expect(screen.queryByText('Song videos')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete pattern a_e' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Lock pattern/ })).not.toBeInTheDocument()
+  })
+
+  it('expands and collapses from the disclosure button', () => {
+    render(<PatternEditor pattern={basePattern} onChange={vi.fn()} onRemove={vi.fn()} onSaveRule={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'More details for pattern a_e' }))
+    const toggle = screen.getByRole('button', { name: 'Hide details for pattern a_e' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle).toHaveAttribute('aria-controls', 'pattern-details-p1')
+    expect(document.getElementById('pattern-details-p1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add rule for a_e' })).toBeInTheDocument()
+    expect(screen.getByText('Song videos')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete pattern a_e' })).toBeInTheDocument()
+    fireEvent.click(toggle)
+    expect(screen.getByRole('button', { name: 'More details for pattern a_e' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
+    expect(screen.queryByText('Song videos')).not.toBeInTheDocument()
+  })
+
+  it('summarizes what is set while collapsed, so nothing disappears without a trace', () => {
+    render(
+      <PatternEditor
+        pattern={{
+          ...basePattern,
+          rule: 'Magic e.',
+          keywordEmoji: '🍰',
+          isLocked: true,
+          videos: [{ videoId: 'v1', title: 'Song', channel: 'Channel', source: 'curated' }],
+        }}
+        onChange={vi.fn()}
+        onRemove={vi.fn()}
+        onSaveRule={vi.fn()}
+      />
+    )
+    expect(screen.getByText('Rule added · Keyword image set · 1 video · Locked')).toBeInTheDocument()
+  })
+
+  it('shows no summary when nothing is set yet, and names an untitled pattern plainly', () => {
+    render(<PatternEditor pattern={{ ...basePattern, pattern: '' }} onChange={vi.fn()} onRemove={vi.fn()} />)
+    const toggle = screen.getByRole('button', { name: 'More details for this pattern' })
+    expect(toggle).toHaveTextContent('More details')
+    expect(toggle).not.toHaveTextContent(/Rule added|Locked/)
   })
 })

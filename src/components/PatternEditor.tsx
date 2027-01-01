@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PowerBar, type PowerBarLevel } from '@/components/ui/power-bar'
-import { XIcon, InfoIcon, Trash2Icon, LockIcon, LockOpenIcon, MicIcon } from 'lucide-react'
+import { XIcon, InfoIcon, Trash2Icon, LockIcon, LockOpenIcon, MicIcon, ChevronDownIcon } from 'lucide-react'
 import FrequencyHelpDialog from './FrequencyHelpDialog'
 import SentencePicker from './SentencePicker'
 import KeywordImagePicker from './KeywordImagePicker'
@@ -123,6 +123,14 @@ export default function PatternEditor({
    */
   const [duplicatePatternPair, setDuplicatePatternPair] = useState(false)
   const [isFrequencyHelpOpen, setIsFrequencyHelpOpen] = useState(false)
+  /**
+   * Design audit finding 9: the Details well starts collapsed so the card
+   * leads with pattern, sound, words, and frequency. The rule, keyword
+   * image, song videos, delete, and lock controls sit behind the
+   * disclosure; collapsed content unmounts, so it leaves the tab order and
+   * the accessibility tree until the teacher opens it.
+   */
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [recordingWord, setRecordingWord] = useState<string | null>(null)
   /** Whether the song-videos modal (issue #401) is open. */
   const [videosOpen, setVideosOpen] = useState(false)
@@ -212,6 +220,20 @@ export default function PatternEditor({
   // Rules section is gone.
   const effectiveRule = classRules?.[pattern.pattern] ?? pattern.rule ?? ''
   const ruleShared = !!classId && classRules?.[pattern.pattern] !== undefined
+
+  /**
+   * What the collapsed Details disclosure is hiding, so a rule, image,
+   * videos, or lock the teacher already set never disappears without a
+   * trace. Empty when nothing is set yet.
+   */
+  const detailsSummary = [
+    effectiveRule ? 'Rule added' : null,
+    pattern.keywordImage || pattern.keywordEmoji ? 'Keyword image set' : null,
+    videoCount > 0 ? (videoCount === 1 ? '1 video' : `${videoCount} videos`) : null,
+    isLocked ? 'Locked' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   const accent = LIST_ACCENT_CLASSES[color]
   const isMobile = useMediaQuery(MOBILE_QUERY)
@@ -569,90 +591,130 @@ export default function PatternEditor({
                     })}
                   </div>
                 </div>
-                {onSaveRule && (
-                  <div>
-                    <PatternRuleEditor
-                      patternId={pattern.id}
-                      patternText={pattern.pattern}
-                      initialRule={effectiveRule}
-                      shared={ruleShared}
-                      className={className}
-                      onSave={(rule) => onSaveRule(pattern.id, pattern.pattern, rule)}
+                {/* Design audit finding 9: frequency stays visible; the
+                    rest of Details collapses behind this disclosure. The
+                    button is a native button, so Enter and Space toggle it
+                    from the keyboard, and aria-expanded announces the state. */}
+                <button
+                  type="button"
+                  onClick={() => setDetailsOpen((open) => !open)}
+                  aria-expanded={detailsOpen}
+                  aria-controls={`pattern-details-${pattern.id}`}
+                  aria-label={
+                    pattern.pattern
+                      ? `${detailsOpen ? 'Hide details' : 'More details'} for pattern ${pattern.pattern}`
+                      : `${detailsOpen ? 'Hide details' : 'More details'} for this pattern`
+                  }
+                  className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 px-3 py-3 text-left outline-none transition hover:bg-line/30 focus-visible:bg-line/30 focus-visible:ring-[3px] focus-visible:ring-ring/60"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-bold text-ink">
+                      {detailsOpen ? 'Hide details' : 'More details'}
+                    </span>
+                    {!detailsOpen && detailsSummary && (
+                      <span className="block truncate text-[13px] text-muted-foreground">{detailsSummary}</span>
+                    )}
+                  </span>
+                  <ChevronDownIcon
+                    className={cn(
+                      'size-5 shrink-0 text-muted-foreground transition-transform',
+                      detailsOpen && 'rotate-180'
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+                {detailsOpen && (
+                  <div id={`pattern-details-${pattern.id}`} className="divide-y divide-line">
+                    {onSaveRule && (
+                      <div>
+                        <PatternRuleEditor
+                          patternId={pattern.id}
+                          patternText={pattern.pattern}
+                          initialRule={effectiveRule}
+                          shared={ruleShared}
+                          className={className}
+                          onSave={(rule) => onSaveRule(pattern.id, pattern.pattern, rule)}
+                        />
+                      </div>
+                    )}
+                    <KeywordImagePicker
+                      patternName={pattern.pattern}
+                      image={pattern.keywordImage}
+                      emoji={pattern.keywordEmoji}
+                      onImageSelect={(keywordImage) => update({ keywordImage })}
+                      onEmojiSelect={(keywordEmoji) => update({ keywordEmoji })}
                     />
+                    <div className="flex min-h-[56px] w-full items-center justify-between gap-3 px-3 py-3">
+                      <div>
+                        <p className="text-[15px] font-bold text-ink">Song videos</p>
+                        <p className="text-[13px] text-muted-foreground">
+                          {videoCount === 0
+                            ? 'No videos attached'
+                            : videoCount === 1
+                              ? '1 video attached'
+                              : `${videoCount} videos attached`}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => setVideosOpen(true)}
+                        aria-label={
+                          pattern.pattern
+                            ? `Manage song videos for pattern ${pattern.pattern}`
+                            : 'Manage song videos for this pattern'
+                        }
+                        className="min-h-[44px] shrink-0"
+                      >
+                        {videoCount === 0 ? 'Add videos' : 'Manage videos'}
+                      </Button>
+                    </div>
                   </div>
                 )}
-                <KeywordImagePicker
-                  patternName={pattern.pattern}
-                  image={pattern.keywordImage}
-                  emoji={pattern.keywordEmoji}
-                  onImageSelect={(keywordImage) => update({ keywordImage })}
-                  onEmojiSelect={(keywordEmoji) => update({ keywordEmoji })}
-                />
-                <div className="flex min-h-[56px] w-full items-center justify-between gap-3 px-3 py-3">
-                  <div>
-                    <p className="text-[15px] font-bold text-ink">Song videos</p>
-                    <p className="text-[13px] text-muted-foreground">
-                      {videoCount === 0
-                        ? 'No videos attached'
-                        : videoCount === 1
-                          ? '1 video attached'
-                          : `${videoCount} videos attached`}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setVideosOpen(true)}
-                    aria-label={
-                      pattern.pattern
-                        ? `Manage song videos for pattern ${pattern.pattern}`
-                        : 'Manage song videos for this pattern'
-                    }
-                    className="min-h-[44px] shrink-0"
-                  >
-                    {videoCount === 0 ? 'Add videos' : 'Manage videos'}
-                  </Button>
-                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-4">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onRemove}
-            aria-label={pattern.pattern ? `Delete pattern ${pattern.pattern}` : 'Delete this pattern'}
-            className="min-h-[44px] px-4 text-[15px] text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10"
-          >
-            <Trash2Icon className="size-5" aria-hidden="true" />
-            Delete pattern
-          </Button>
-          <div className="flex flex-wrap items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  aria-pressed={isLocked}
-                  onClick={() => update({ isLocked: !isLocked })}
-                  className="min-h-[44px] rounded-full px-4 text-[13px]"
-                >
-                  {isLocked ? (
-                    <LockIcon className="size-5 text-sky-deep" aria-hidden="true" />
-                  ) : (
-                    <LockOpenIcon className="size-5" aria-hidden="true" />
-                  )}
-                  {isLocked ? 'Locked' : 'Lock pattern'}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-60">
-                Locked patterns are hidden in present mode until you unlock them.
-              </TooltipContent>
-            </Tooltip>
+        {/* Delete and lock live behind the same disclosure (finding 9), so
+            the collapsed card ends at the Details well. */}
+        {detailsOpen && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-4">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onRemove}
+              aria-label={pattern.pattern ? `Delete pattern ${pattern.pattern}` : 'Delete this pattern'}
+              className="min-h-[44px] px-4 text-[15px] text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10"
+            >
+              <Trash2Icon className="size-5" aria-hidden="true" />
+              Delete pattern
+            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    aria-pressed={isLocked}
+                    onClick={() => update({ isLocked: !isLocked })}
+                    className="min-h-[44px] rounded-full px-4 text-[13px]"
+                  >
+                    {isLocked ? (
+                      <LockIcon className="size-5 text-sky-deep" aria-hidden="true" />
+                    ) : (
+                      <LockOpenIcon className="size-5" aria-hidden="true" />
+                    )}
+                    {isLocked ? 'Locked' : 'Lock pattern'}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-60">
+                  Locked patterns are hidden in present mode until you unlock them.
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </div>
-        </div>
+        )}
 
         <Dialog open={wordPendingDelete !== null} onOpenChange={(open) => !open && setWordPendingDelete(null)}>
           <DialogContent className="max-w-md">

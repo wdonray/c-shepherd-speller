@@ -183,6 +183,9 @@ describe('PatternEditor mobile rule affordance (issue #313)', () => {
         {...ruleProps}
       />
     )
+    // Details starts collapsed (design audit finding 9); open it to reach
+    // the rule row these tests exercise.
+    fireEvent.click(screen.getByRole('button', { name: /^More details/ }))
     return { onSaveRule }
   }
 

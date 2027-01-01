@@ -11,7 +11,7 @@ const FAQS = [
   {
     question: 'What is a pattern chart?',
     answer:
-      'One column per spelling of a target sound. Wider columns are more common spellings, so students see at a glance which spelling to try first.',
+      'One column per spelling of a target sound. The most common spelling comes first, so students see at a glance which spelling to try first.',
   },
   {
     question: 'How do I show a list on the projector?',
