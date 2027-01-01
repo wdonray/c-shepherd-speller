@@ -26,7 +26,7 @@ const lexend = localFont({
 
 export const metadata: Metadata = {
   title: 'PatternSpell',
-  description: 'Pattern-based spelling instruction for K-3 classrooms.',
+  description: 'Pattern-based spelling instruction for elementary classrooms.',
   keywords: 'spelling, education, learning, interactive, practice, words',
   authors: [{ name: 'Donray Williams' }],
   creator: 'Donray Williams',
@@ -34,14 +34,14 @@ export const metadata: Metadata = {
   robots: 'index, follow',
   openGraph: {
     title: 'PatternSpell',
-    description: 'Pattern-based spelling instruction for K-3 classrooms.',
+    description: 'Pattern-based spelling instruction for elementary classrooms.',
     type: 'website',
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PatternSpell',
-    description: 'Pattern-based spelling instruction for K-3 classrooms.',
+    description: 'Pattern-based spelling instruction for elementary classrooms.',
   },
 }
 

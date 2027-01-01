@@ -5,7 +5,7 @@ Goal: real elementary teachers using PatternSpell for a real week of spelling, a
 ## Where we are (Nov 9, 2026)
 
 - The feedback loop works. The app has a full-page "Give feedback" form in the menu (Menu → Give feedback). It emails Donray directly with the teacher's message, their info, and the app version, and it accepts a screenshot. Chaley tested it Oct 10, 2026 and the mail landed.
-- The front door works. patternspell.org is a public landing page: what the tool is, who it is for, three steps, "Get started free". Free for teachers 18 and older, sign in with Google or email.
+- The front door works. patternspell.org is a public landing page: what the tool is, who it is for, three steps, "Get started free". Free for elementary teachers, sign in with Google or email.
 - Real users are close to zero. Four signups on record as of Oct 25, 2026, three of them test accounts. The signup notification email (shipped Oct 20, PR #500) is live, and no signup notification has landed in Gmail since, so either no one new has signed up or something upstream is not firing. Phase 0 settles which.
 - The app is ready to be judged. Pattern chart display, present mode, practice, seven printable worksheet types with answer keys, example sentences, song videos per pattern, and a ready-made library (162 weeks in the standard sequence, 90 weeks in the UFLI sequence) teachers can copy and customize.
 

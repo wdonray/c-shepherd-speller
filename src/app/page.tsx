@@ -64,7 +64,7 @@ export default function LandingPage() {
               </Link>
             </div>
             <p className="mt-4 text-[15px] text-muted-foreground">
-              Free for teachers 18 and older. Sign in with Google or email.
+              Free for elementary teachers. Sign in with Google or email.
             </p>
           </div>
           <div className="mx-auto mt-12 max-w-5xl">
@@ -77,7 +77,8 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
             <h2 className="text-center text-3xl font-bold tracking-tight">How it works</h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-[17px] leading-7 text-muted-foreground">
-              Three steps, once a week. No printing, no cutting, no rewriting the same words on the board.
+              Three steps, once a week. No rewriting the same words on the board, and print worksheets when you want
+              paper.
             </p>
             <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
               {STEPS.map((step, index) => (
@@ -149,7 +150,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:py-20">
             <h2 className="text-3xl font-bold tracking-tight">Ready for a clearer spelling lesson?</h2>
             <p className="mx-auto mt-3 max-w-xl text-[17px] leading-7 text-muted-foreground">
-              Build your first pattern chart in minutes. Free for teachers.
+              Build your first pattern chart in minutes. Free for elementary teachers.
             </p>
             <Button asChild size="lg" className="mt-8 px-10">
               <Link href="/auth/signin">Get started free</Link>

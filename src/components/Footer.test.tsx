@@ -27,7 +27,7 @@ describe('Footer', () => {
 
   it('renders the tagline', () => {
     render(<Footer />)
-    expect(screen.getByText('PatternSpell. Made for K-3 classrooms.')).toBeInTheDocument()
+    expect(screen.getByText('PatternSpell. Made for elementary classrooms.')).toBeInTheDocument()
   })
 
   it('renders the Privacy link to the public privacy policy', () => {
