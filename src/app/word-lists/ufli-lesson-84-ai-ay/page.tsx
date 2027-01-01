@@ -34,7 +34,7 @@ export default function UfliLesson84AiAyPage() {
   return (
     <div className="min-h-dvh bg-paper text-ink">
       <LandingHeader anchorPrefix="/" />
-      <main className="px-4 py-12 pb-16 md:px-16">
+      <div className="px-4 py-12 pb-16 md:px-16">
         <div className="mx-auto max-w-3xl">
           <p className="text-sm font-medium text-muted-foreground">UFLI Foundations, Grade 2, Week 7</p>
           <h1 className="mt-2 text-3xl font-bold text-ink">UFLI Lesson 84: ai and ay Words</h1>
@@ -139,7 +139,7 @@ export default function UfliLesson84AiAyPage() {
 
           <p className="mt-10 text-sm text-muted-foreground">{UFLI_DISCLAIMER}</p>
         </div>
-      </main>
+      </div>
       <Footer />
     </div>
   )

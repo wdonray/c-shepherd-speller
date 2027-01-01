@@ -38,7 +38,7 @@ export default function LandingPage() {
       <SignedInRedirect />
       <LandingHeader />
 
-      <main>
+      <div>
         {/* Hero */}
         <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:pt-20">
           <div className="mx-auto max-w-4xl text-center">
@@ -157,7 +157,7 @@ export default function LandingPage() {
             </Button>
           </div>
         </section>
-      </main>
+      </div>
 
       <Footer />
     </div>

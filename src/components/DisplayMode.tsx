@@ -417,7 +417,7 @@ function DisplayModeInner() {
           </div>
         </div>
       )}
-      <main className="flex-1 px-4 py-6 sm:px-8">
+      <div className="flex-1 px-4 py-6 sm:px-8">
         {!sortMode && <PresentingTipsBar />}
         {toggleError && (
           <div
@@ -459,7 +459,7 @@ function DisplayModeInner() {
             showUnderlines={showUnderlines}
           />
         )}
-      </main>
+      </div>
     </div>
   )
 }

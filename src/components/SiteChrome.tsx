@@ -45,30 +45,44 @@ function DisplayChrome({ children }: { children: React.ReactNode }) {
   const isPresentMode = searchParams.get('list') !== null
 
   if (isPresentMode) {
-    return <main className="min-h-dvh">{children}</main>
+    return (
+      <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+        {children}
+      </main>
+    )
   }
 
   return (
     <>
       <HeaderSlot />
-      <main className="min-h-dvh">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+        {children}
+      </main>
       <Footer />
     </>
   )
 }
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
+function ChromeContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   // The landing page and the public SEO word-list pages render their own
   // public header and footer; the app header only makes sense signed in.
   if (pathname === '/' || pathname?.startsWith('/word-lists/')) {
-    return <main className="min-h-dvh">{children}</main>
+    return (
+      <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+        {children}
+      </main>
+    )
   }
 
   // List print routes render a clean poster with no site header or footer.
   if (pathname?.endsWith('/print') && !pathname.endsWith('/worksheets/print')) {
-    return <main className="min-h-dvh">{children}</main>
+    return (
+      <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+        {children}
+      </main>
+    )
   }
 
   // The worksheets print route keeps the header and footer on screen: its
@@ -81,7 +95,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <div className={`${HEADER_SLOT_CLASS} print:hidden`}>
           <Header />
         </div>
-        <main className="min-h-dvh">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+          {children}
+        </main>
         <div className="print:hidden">
           <Footer />
         </div>
@@ -95,7 +111,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         fallback={
           <>
             <div className={`${HEADER_SLOT_CLASS} border-b-2 border-line bg-card`} aria-hidden="true" />
-            <main className="min-h-dvh">{children}</main>
+            <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+              {children}
+            </main>
           </>
         }
       >
@@ -107,8 +125,32 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <HeaderSlot />
-      <main className="min-h-dvh">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-h-dvh outline-none">
+        {children}
+      </main>
       <Footer />
+    </>
+  )
+}
+
+/**
+ * Skip-to-content link (design audit finding 25): the first focusable
+ * element on every page, invisible until keyboard focus lands on it, so
+ * keyboard and screen-reader users can jump past the header straight to
+ * the main landmark. SiteChrome owns the single <main id="main-content">
+ * for app, landing, auth, and print routes alike, so the target always
+ * exists. Hidden in print so it never reaches paper.
+ */
+export function SiteChrome({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only print:hidden focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:border-2 focus:border-line focus:bg-card focus:px-4 focus:py-2 focus:text-[15px] focus:font-bold focus:text-ink focus:outline-none focus:ring-[3px] focus:ring-ring/60"
+      >
+        Skip to content
+      </a>
+      <ChromeContent>{children}</ChromeContent>
     </>
   )
 }
