@@ -591,7 +591,10 @@ export default function ListEditorPage({ listId }: { listId: string }) {
 
   const cancelLeave = () => setLeaveTarget(null)
   const confirmLeave = () => {
-    // Only reachable from the dialog's confirm button, which renders while leaveTarget is set.
+    // Only reachable from the dialog's confirm button while leaveTarget is
+    // set: the button disables itself the moment leaveTarget clears, so a
+    // click landing during the dialog's close animation (found by
+    // Bombadil, Jan 2027) cannot run this with a null target.
     const target = leaveTarget as LeaveTarget
     setLeaveTarget(null)
     depart(() => {
@@ -935,7 +938,7 @@ export default function ListEditorPage({ listId }: { listId: string }) {
             <Button variant="ghost" onClick={cancelLeave}>
               Keep editing
             </Button>
-            <Button variant="destructive" onClick={confirmLeave}>
+            <Button variant="destructive" onClick={confirmLeave} disabled={leaveTarget === null}>
               Leave without saving
             </Button>
           </DialogFooter>

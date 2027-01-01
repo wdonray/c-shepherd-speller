@@ -13,9 +13,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.mts'],
     css: false,
-    exclude: ['e2e/**', 'node_modules/**'],
+    // bombadil/ is property-testing tooling (spec + seed script), not app
+    // code; it runs against a live server in its own CI job, so it stays
+    // out of the unit suite and the coverage gate.
+    exclude: ['e2e/**', 'bombadil/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',
+      exclude: ['bombadil/**'],
       // 100% across the board. CI fails if coverage drops.
       // Thresholds only go up; never lower them.
       thresholds: {
