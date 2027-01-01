@@ -1,0 +1,129 @@
+name: Bombadil
+
+# Property-based UI testing with Bombadil
+# (https://antithesishq.github.io/bombadil/): drives Chrome randomly
+# through the authenticated app and checks the properties in
+# bombadil/specification.ts on every state. Short run on PRs, longer
+# nightly run. See bombadil/README.md.
+#
+# This job is intentionally NOT a required check yet; it reports
+# violations without blocking merges until it has earned trust.
+
+on:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Nightly, 07:00 UTC (about 2-3 AM Eastern).
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bombadil:
+    name: Bombadil
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local
+        ports:
+          - 8000:8000
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+      # Dummy local-only credentials, same convention as the e2e job.
+      # DynamoDB Local accepts any non-empty credentials, but they must
+      # look like real AWS keys (20-char ID, 40-char secret).
+      AUTH_DYNAMODB_ID: e2edummyid0000000001
+      AUTH_DYNAMODB_SECRET: e2edummysecret00000000000000000000000001
+      NEXTAUTH_SECRET: bombadil-ci-secret
+      NEXTAUTH_URL: http://localhost:3200
+      GOOGLE_CLIENT_ID: e2e-dummy
+      GOOGLE_CLIENT_SECRET: e2e-dummy
+      COGNITO_CLIENT_ID: e2e-dummy
+      COGNITO_CLIENT_SECRET: e2e-dummy
+      COGNITO_ISSUER: https://cognito-idp.us-east-1.amazonaws.com/e2e-dummy
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check Chrome is available
+        # Bombadil drives a system Chrome/Chromium found on PATH; it does
+        # not bundle a browser. Ubuntu runners ship google-chrome, but
+        # fail legibly here instead of inside Bombadil if that changes.
+        run: which google-chrome || which chromium || which chromium-browser
+
+      - name: Wait for DynamoDB Local
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000)
+            [ "$code" = "400" ] && break
+            sleep 2
+          done
+
+      - name: Create tables
+        run: npm run create-tables
+
+      - name: Build
+        run: npm run build
+
+      - name: Start server
+        run: |
+          nohup npm run start -- -p 3200 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3200/)
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          echo "server responded with HTTP $code"
+          [ "$code" = "200" ]
+
+      - name: Seed test user and lists
+        id: seed
+        run: |
+          cookie=$(BASE_URL=http://localhost:3200 node bombadil/seed.mjs)
+          echo "::add-mask::$cookie"
+          echo "cookie=$cookie" >> "$GITHUB_OUTPUT"
+
+      - name: Run Bombadil
+        env:
+          BOMBADIL_COOKIE: ${{ steps.seed.outputs.cookie }}
+        run: |
+          npx bombadil browser test \
+            --headless \
+            --no-sandbox \
+            --no-screenshots \
+            --exit-on-violation \
+            --time-limit ${{ github.event_name == 'pull_request' && '3m' || '15m' }} \
+            --cookie "$BOMBADIL_COOKIE" \
+            --output-path bombadil-trace.bin \
+            http://localhost:3200/home \
+            bombadil/specification.ts
+
+      - name: Upload trace and server log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bombadil-trace
+          path: |
+            bombadil-trace.bin
+            server.log
+          retention-days: 7
+          if-no-files-found: ignore

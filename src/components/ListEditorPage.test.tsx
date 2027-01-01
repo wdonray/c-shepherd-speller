@@ -1053,6 +1053,29 @@ describe('ListEditorPage', () => {
     expect(pushMock).not.toHaveBeenCalled()
   })
 
+  it('ignores a confirm click that lands after the leave dialog was cancelled', async () => {
+    // Found by Bombadil (Jan 2027): random clicking hit "Keep editing" and
+    // then "Leave without saving" while the dialog was still closing. The
+    // confirm handler ran with leaveTarget already null and threw
+    // "Cannot read properties of null (reading 'kind')".
+    updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
+    await renderReady()
+
+    fireEvent.change(screen.getByLabelText('List name'), { target: { value: 'Renamed' } })
+    fireEvent.click(screen.getByRole('link', { name: 'My spelling lists' }))
+    expect(screen.getByText('Leave without saving?')).toBeInTheDocument()
+
+    const confirmButton = screen.getByRole('button', { name: 'Leave without saving' })
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+    // The dialog stays mounted through its close animation in a real
+    // browser; the confirm button must be disabled by then so the click
+    // cannot reach the handler with a null target.
+    expect(confirmButton).toBeDisabled()
+    fireEvent.click(confirmButton)
+
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
   it('navigates to the lists overview after confirming leave', async () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
