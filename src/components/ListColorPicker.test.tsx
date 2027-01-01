@@ -30,4 +30,10 @@ describe('ListColorPicker', () => {
       expect(screen.getByRole('radio', { name: label })).toBeInTheDocument()
     }
   })
+
+  it('shows the color name in a tooltip on focus', async () => {
+    render(<ListColorPicker value="leaf" onChange={vi.fn()} />)
+    fireEvent.focus(screen.getByRole('radio', { name: 'Purple' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Purple')
+  })
 })

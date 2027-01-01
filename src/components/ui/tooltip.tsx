@@ -30,4 +30,23 @@ const TooltipContent = React.forwardRef<
 ))
 TooltipContent.displayName = TooltipPrimitive.Content.displayName
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+/*
+ * One consistent tooltip for icon-only controls (design audit finding 14):
+ * same delay and styling everywhere, replacing native title attributes,
+ * which are slow to appear, unstyleable, and invisible to keyboard users.
+ * The wrapper renders no box of its own, so fixed button geometry (the
+ * present chart's 44px header row) is untouched. The control inside still
+ * carries its own aria-label; the tooltip is the sighted equivalent.
+ */
+function IconTooltip({ label, children }: { label: string; children: React.ReactElement }) {
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, IconTooltip }

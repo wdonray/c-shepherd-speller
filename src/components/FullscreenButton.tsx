@@ -2,6 +2,7 @@
 
 import { MaximizeIcon, MinimizeIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { IconTooltip } from '@/components/ui/tooltip'
 import { useFullscreen } from '@/hooks/use-fullscreen'
 
 /**
@@ -27,7 +28,7 @@ export default function FullscreenButton({ className, alwaysShowLabel = false }:
 
   if (!isSupported) return null
 
-  return (
+  const button = (
     <Button
       variant="secondary"
       size="sm"
@@ -46,5 +47,12 @@ export default function FullscreenButton({ className, alwaysShowLabel = false }:
         {isFullscreen ? 'Exit full screen' : 'Full screen'}
       </span>
     </Button>
+  )
+  // The always-labeled form (mobile sheet row) needs no tooltip, and a
+  // tooltip there would eat the first Escape meant to close the sheet.
+  return alwaysShowLabel ? (
+    button
+  ) : (
+    <IconTooltip label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}>{button}</IconTooltip>
   )
 }

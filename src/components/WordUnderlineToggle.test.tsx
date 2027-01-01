@@ -21,4 +21,20 @@ describe('WordUnderlineToggle', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show word underlines' }))
     expect(onToggle).toHaveBeenCalledTimes(1)
   })
+
+  it('shows a visible text label when showLabel is set', () => {
+    render(<WordUnderlineToggle showUnderlines={false} onToggle={vi.fn()} showLabel />)
+    expect(screen.getByText('Underlines')).toBeInTheDocument()
+  })
+
+  it('stays icon-only by default', () => {
+    render(<WordUnderlineToggle showUnderlines={false} onToggle={vi.fn()} />)
+    expect(screen.queryByText('Underlines')).not.toBeInTheDocument()
+  })
+
+  it('renders without a tooltip when showTooltip is false', async () => {
+    render(<WordUnderlineToggle showUnderlines={false} onToggle={vi.fn()} showTooltip={false} />)
+    fireEvent.focus(screen.getByRole('button', { name: 'Show word underlines' }))
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
 })

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { WordList, SpellingPattern, PatternFrequency, PatternVideo } from '@/models/WordList'
 import { Volume2Icon, LockIcon, LockOpenIcon, PencilIcon, PlayIcon, EyeIcon, EyeOffIcon } from 'lucide-react'
 import { PowerBar, FREQUENCY_LABELS, type PowerBarLevel } from '@/components/ui/power-bar'
+import { IconTooltip } from '@/components/ui/tooltip'
 import { speak } from '@/lib/tts'
 import { getPatternUnderlineRanges } from '@/lib/pattern-underline'
 import { getSoundType, SOUND_TYPE_BORDER, SOUND_TYPE_UNDERLINE_COLOR } from '@/lib/sound-type'
@@ -192,15 +193,16 @@ export default function PatternChartDisplay({
    * for the pattern, whether or not a rule exists yet.
    */
   const ruleEditorTrigger = (pattern: SpellingPattern) => (open: () => void) => (
-    <button
-      type="button"
-      onClick={open}
-      aria-label={`Edit rule for ${pattern.pattern}`}
-      title={`Edit rule for ${pattern.pattern}`}
-      className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
-    >
-      <PencilIcon className="size-4" aria-hidden="true" />
-    </button>
+    <IconTooltip label={`Edit rule for ${pattern.pattern}`}>
+      <button
+        type="button"
+        onClick={open}
+        aria-label={`Edit rule for ${pattern.pattern}`}
+        className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
+      >
+        <PencilIcon className="size-4" aria-hidden="true" />
+      </button>
+    </IconTooltip>
   )
 
   /**
@@ -267,16 +269,17 @@ export default function PatternChartDisplay({
   const renderLockToggle = (pattern: SpellingPattern) => {
     if (!onToggleLock || isPrint) return null
     return (
-      <button
-        type="button"
-        onClick={() => onToggleLock(pattern.id)}
-        aria-pressed={false}
-        aria-label={`Lock pattern ${pattern.pattern}`}
-        title={`Lock pattern ${pattern.pattern}`}
-        className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
-      >
-        <LockIcon className="size-6" aria-hidden="true" />
-      </button>
+      <IconTooltip label={`Lock pattern ${pattern.pattern}`}>
+        <button
+          type="button"
+          onClick={() => onToggleLock(pattern.id)}
+          aria-pressed={false}
+          aria-label={`Lock pattern ${pattern.pattern}`}
+          className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
+        >
+          <LockIcon className="size-6" aria-hidden="true" />
+        </button>
+      </IconTooltip>
     )
   }
 
@@ -292,20 +295,21 @@ export default function PatternChartDisplay({
     if (!onToggleFrequency || isPrint) return null
     const shown = pattern.showFrequency === true
     return (
-      <button
-        type="button"
-        onClick={() => onToggleFrequency(pattern.id)}
-        aria-pressed={shown}
-        aria-label={`${shown ? 'Hide' : 'Show'} frequency for pattern ${pattern.pattern}`}
-        title={`${shown ? 'Hide' : 'Show'} frequency for pattern ${pattern.pattern}`}
-        className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
-      >
-        {shown ? (
-          <EyeIcon className="size-5" aria-hidden="true" />
-        ) : (
-          <EyeOffIcon className="size-5" aria-hidden="true" />
-        )}
-      </button>
+      <IconTooltip label={`${shown ? 'Hide' : 'Show'} frequency for pattern ${pattern.pattern}`}>
+        <button
+          type="button"
+          onClick={() => onToggleFrequency(pattern.id)}
+          aria-pressed={shown}
+          aria-label={`${shown ? 'Hide' : 'Show'} frequency for pattern ${pattern.pattern}`}
+          className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
+        >
+          {shown ? (
+            <EyeIcon className="size-5" aria-hidden="true" />
+          ) : (
+            <EyeOffIcon className="size-5" aria-hidden="true" />
+          )}
+        </button>
+      </IconTooltip>
     )
   }
 
@@ -317,18 +321,19 @@ export default function PatternChartDisplay({
   const renderVideoButton = (pattern: SpellingPattern) => {
     if (!onSaveVideos || isPrint) return null
     return (
-      <button
-        type="button"
-        onClick={() => {
-          setVideoPatternId(pattern.id)
-          setVideoSaveError(null)
-        }}
-        aria-label={`Song videos for pattern ${pattern.pattern}`}
-        title={`Song videos for pattern ${pattern.pattern}`}
-        className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
-      >
-        <PlayIcon className="size-5" aria-hidden="true" />
-      </button>
+      <IconTooltip label={`Song videos for pattern ${pattern.pattern}`}>
+        <button
+          type="button"
+          onClick={() => {
+            setVideoPatternId(pattern.id)
+            setVideoSaveError(null)
+          }}
+          aria-label={`Song videos for pattern ${pattern.pattern}`}
+          className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition hover:bg-line/50 hover:text-ink focus-visible:bg-line/50 focus-visible:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60"
+        >
+          <PlayIcon className="size-5" aria-hidden="true" />
+        </button>
+      </IconTooltip>
     )
   }
 

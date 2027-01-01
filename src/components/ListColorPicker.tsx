@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { IconTooltip } from '@/components/ui/tooltip'
 import { LIST_COLORS, type ListColor } from '@/models/WordList'
 
 /** Swatch dot classes and accessible labels for each curated list color. */
@@ -28,22 +29,22 @@ export default function ListColorPicker({ value, onChange }: ListColorPickerProp
       {LIST_COLORS.map((color) => {
         const selected = color === value
         return (
-          <button
-            key={color}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            aria-label={SWATCHES[color].label}
-            title={SWATCHES[color].label}
-            onClick={() => onChange(color)}
-            className={cn(
-              'h-10 w-10 rounded-full border-2 transition-transform',
-              SWATCHES[color].dot,
-              selected
-                ? 'scale-110 border-ink ring-2 ring-ink ring-offset-2 ring-offset-card'
-                : 'border-line hover:scale-105'
-            )}
-          />
+          <IconTooltip key={color} label={SWATCHES[color].label}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={SWATCHES[color].label}
+              onClick={() => onChange(color)}
+              className={cn(
+                'h-10 w-10 rounded-full border-2 transition-transform',
+                SWATCHES[color].dot,
+                selected
+                  ? 'scale-110 border-ink ring-2 ring-ink ring-offset-2 ring-offset-card'
+                  : 'border-line hover:scale-105'
+              )}
+            />
+          </IconTooltip>
         )
       })}
     </div>

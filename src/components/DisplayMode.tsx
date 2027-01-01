@@ -378,8 +378,12 @@ function DisplayModeInner() {
               <WhyChartPopover />
             </div>
             <div className="hidden shrink-0 items-center gap-2 sm:flex">
-              <RulesVisibilityToggle showRules={showRules} onToggle={() => setShowRules((v) => !v)} />
-              <WordUnderlineToggle showUnderlines={showUnderlines} onToggle={() => setShowUnderlines((v) => !v)} />
+              <RulesVisibilityToggle showRules={showRules} onToggle={() => setShowRules((v) => !v)} showLabel />
+              <WordUnderlineToggle
+                showUnderlines={showUnderlines}
+                onToggle={() => setShowUnderlines((v) => !v)}
+                showLabel
+              />
               {/* No print route exists for prebuilt weeks (issue #463). */}
               {!isPrebuilt && (
                 <Button variant="secondary" size="sm" asChild>

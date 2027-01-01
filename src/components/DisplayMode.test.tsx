@@ -1349,7 +1349,7 @@ describe('DisplayMode present-chart rule editing without cached class rules (iss
 describe('DisplayMode song videos (issue #401)', () => {
   const video = {
     videoId: 'GdmcWQCbqY8',
-    title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+    title: 'When Two Vowels Go Walking (Vowel Teams)',
     channel: 'Jack Hartmann Kids Music Channel',
     source: 'curated' as const,
   }

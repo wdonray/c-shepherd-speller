@@ -50,11 +50,11 @@ export default function ChartActionsMenu({
         <div className="flex flex-col gap-2 px-4">
           <div className="flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border-2 border-line bg-background px-4">
             <span className="text-[16px] font-bold text-ink">Rules</span>
-            <RulesVisibilityToggle showRules={showRules} onToggle={onToggleRules} />
+            <RulesVisibilityToggle showRules={showRules} onToggle={onToggleRules} showTooltip={false} />
           </div>
           <div className="flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border-2 border-line bg-background px-4">
             <span className="text-[16px] font-bold text-ink">Word underlines</span>
-            <WordUnderlineToggle showUnderlines={showUnderlines} onToggle={onToggleUnderlines} />
+            <WordUnderlineToggle showUnderlines={showUnderlines} onToggle={onToggleUnderlines} showTooltip={false} />
           </div>
           <SheetClose asChild>
             <Button variant="secondary" size="lg" asChild className="justify-start">
