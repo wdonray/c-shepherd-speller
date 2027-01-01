@@ -15,8 +15,12 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
  * Below the md breakpoint only the brand stays visible and the rest of
  * the nav collapses into a hamburger that opens a bottom sheet, matching
  * the app's existing mobile menu pattern.
+ *
+ * Public pages other than the landing page (the SEO word-list pages)
+ * pass anchorPrefix="/" so the section links point back at the landing
+ * page sections instead of dead anchors on the current page.
  */
-export function LandingHeader() {
+export function LandingHeader({ anchorPrefix = '' }: { anchorPrefix?: string } = {}) {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4">
@@ -30,13 +34,13 @@ export function LandingHeader() {
         </Link>
         <nav aria-label="Landing page" className="hidden items-center gap-1 sm:gap-2 md:flex">
           <Link
-            href="#how-it-works"
+            href={`${anchorPrefix}#how-it-works`}
             className="rounded-xl px-4 py-2 text-[15px] font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
           >
             How it works
           </Link>
           <Link
-            href="#who-its-for"
+            href={`${anchorPrefix}#who-its-for`}
             className="rounded-xl px-4 py-2 text-[15px] font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
           >
             Who it is for
@@ -65,12 +69,12 @@ export function LandingHeader() {
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4">
               <SheetClose asChild>
                 <Button size="lg" variant="ghost" asChild className="justify-start px-4">
-                  <Link href="#how-it-works">How it works</Link>
+                  <Link href={`${anchorPrefix}#how-it-works`}>How it works</Link>
                 </Button>
               </SheetClose>
               <SheetClose asChild>
                 <Button size="lg" variant="ghost" asChild className="justify-start px-4">
-                  <Link href="#who-its-for">Who it is for</Link>
+                  <Link href={`${anchorPrefix}#who-its-for`}>Who it is for</Link>
                 </Button>
               </SheetClose>
               <Separator className="my-1 bg-line" />

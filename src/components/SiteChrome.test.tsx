@@ -62,6 +62,19 @@ describe('SiteChrome', () => {
     expect(screen.getByRole('main')).toHaveTextContent('landing content')
   })
 
+  it('renders a chrome-free main on public SEO word-list pages (they carry the landing header)', () => {
+    usePathnameMock.mockReturnValue('/word-lists/ufli-lesson-84-ai-ay')
+    render(
+      <SiteChrome>
+        <p>word list content</p>
+      </SiteChrome>
+    )
+
+    expect(screen.queryByTestId('site-header')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('site-footer')).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent('word list content')
+  })
+
   it('keeps the header on the /display list picker: present mode starts at list selection', () => {
     usePathnameMock.mockReturnValue('/display')
     render(

@@ -85,6 +85,32 @@ describe('UfliLesson84AiAyPage', () => {
     expect(signup.compareDocumentPosition(worksheet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('carries the landing header and footer so visitors can navigate', () => {
+    render(<UfliLesson84AiAyPage />)
+    expect(screen.getByRole('link', { name: /patternspell home/i })).toHaveAttribute('href', '/')
+    const nav = screen.getByRole('navigation', { name: /landing page/i })
+    expect(nav).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
+  })
+
+  it('shows each word once in the chart, with no comma-line repetition', () => {
+    render(<UfliLesson84AiAyPage />)
+    // The chart is the one grouped presentation; the old card list and
+    // the comma-line summary repeated every word.
+    expect(screen.getAllByText('rain')).toHaveLength(1)
+    expect(screen.getAllByText('play')).toHaveLength(1)
+    expect(screen.queryByText(/12 words in this lesson: rain, train/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/12 words in this lesson, grouped by pattern/i)).toBeInTheDocument()
+  })
+
+  it('places the answer key below the print action, past a visual break', () => {
+    render(<UfliLesson84AiAyPage />)
+    const printButton = screen.getByRole('button', { name: /print this worksheet/i })
+    const answerKey = screen.getByRole('heading', { name: /answer key/i, level: 3 })
+    expect(printButton.compareDocumentPosition(answerKey) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(answerKey.parentElement?.className).toContain('border-t-2')
+  })
+
   it('carries the UFLI non-endorsement disclaimer', () => {
     render(<UfliLesson84AiAyPage />)
     expect(screen.getByText(/not created by, affiliated with, or endorsed by/i)).toBeInTheDocument()

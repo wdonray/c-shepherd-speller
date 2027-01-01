@@ -16,8 +16,9 @@ const HEADER_SLOT_CLASS = 'min-h-[74px]'
 /**
  * Site chrome wrapper. Present mode (/display with a list selected) is
  * chrome-free for projector use, list print routes are chrome-free for a
- * clean poster with no site header or footer, and the landing page renders
- * its own public header and footer; everywhere else gets the app header
+ * clean poster with no site header or footer, and the landing page and
+ * public SEO word-list pages render their own public header and footer;
+ * everywhere else gets the app header
  * and footer. The worksheets print route is the exception among print
  * routes: its first step (filling in missing sentences) is interactive
  * screen UI, so it keeps the header and footer on screen and hides them
@@ -59,7 +60,9 @@ function DisplayChrome({ children }: { children: React.ReactNode }) {
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
-  if (pathname === '/') {
+  // The landing page and the public SEO word-list pages render their own
+  // public header and footer; the app header only makes sense signed in.
+  if (pathname === '/' || pathname?.startsWith('/word-lists/')) {
     return <main className="min-h-dvh">{children}</main>
   }
 

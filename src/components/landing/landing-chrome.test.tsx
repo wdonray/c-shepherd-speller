@@ -23,6 +23,13 @@ describe('LandingHeader', () => {
     expect(within(desktopNav).getByRole('link', { name: /who it is for/i })).toHaveAttribute('href', '#who-its-for')
   })
 
+  it('prefixes section links when used off the landing page', () => {
+    render(<LandingHeader anchorPrefix="/" />)
+    const desktopNav = screen.getByRole('navigation', { name: /landing page/i })
+    expect(within(desktopNav).getByRole('link', { name: /how it works/i })).toHaveAttribute('href', '/#how-it-works')
+    expect(within(desktopNav).getByRole('link', { name: /who it is for/i })).toHaveAttribute('href', '/#who-its-for')
+  })
+
   it('shows a hamburger menu trigger for the mobile nav', () => {
     render(<LandingHeader />)
     expect(screen.getByRole('button', { name: /open menu/i })).toBeInTheDocument()
