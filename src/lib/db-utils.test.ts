@@ -179,6 +179,19 @@ describe('db-utils', () => {
   })
 
   describe('getUserByEmail', () => {
+    // Empty-result lookups retry with backoff (200/400/800ms); fake timers
+    // keep the suite from actually sleeping through the delays.
+    async function lookupWithFakeTimers(email: string) {
+      vi.useFakeTimers()
+      try {
+        const promise = getUserByEmail(email)
+        await vi.advanceTimersByTimeAsync(200 + 400 + 800)
+        return await promise
+      } finally {
+        vi.useRealTimers()
+      }
+    }
+
     it('returns the first matching item', async () => {
       send.mockResolvedValue({ Items: [storedUser] })
       await expect(getUserByEmail('teacher@example.com')).resolves.toEqual(storedUser)
@@ -189,13 +202,15 @@ describe('db-utils', () => {
 
     it('lowercases the email', async () => {
       send.mockResolvedValue({ Items: [] })
-      await getUserByEmail('TEACHER@EXAMPLE.COM')
+      await lookupWithFakeTimers('TEACHER@EXAMPLE.COM')
       expect(send.mock.calls[0][0].input.ExpressionAttributeValues[':email']).toBe('teacher@example.com')
     })
 
-    it('returns undefined when nothing matches', async () => {
+    it('returns undefined when nothing matches after all retries', async () => {
       send.mockResolvedValue({ Items: [] })
-      await expect(getUserByEmail('nobody@example.com')).resolves.toBeUndefined()
+      await expect(lookupWithFakeTimers('nobody@example.com')).resolves.toBeUndefined()
+      // Initial query plus three backoff retries (GitHub #583).
+      expect(send).toHaveBeenCalledTimes(4)
     })
 
     it('returns the most recently updated record when duplicate emails exist', async () => {
@@ -213,11 +228,22 @@ describe('db-utils', () => {
       await expect(getUserByEmail('teacher@example.com')).resolves.toEqual(newer)
     })
 
-    it('retries once when the GSI has not propagated the record yet', async () => {
+    it('retries with backoff when the GSI has not propagated the record yet', async () => {
       // First query misses (eventual consistency), second hits after propagation.
       send.mockResolvedValueOnce({ Items: [] }).mockResolvedValueOnce({ Items: [storedUser] })
-      await expect(getUserByEmail('teacher@example.com')).resolves.toEqual(storedUser)
+      await expect(lookupWithFakeTimers('teacher@example.com')).resolves.toEqual(storedUser)
       expect(send).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps retrying when propagation takes longer than one retry', async () => {
+      // A brand-new signup can miss twice before the record is visible
+      // through the GSI (GitHub #583); the third query hits.
+      send
+        .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({ Items: [storedUser] })
+      await expect(lookupWithFakeTimers('teacher@example.com')).resolves.toEqual(storedUser)
+      expect(send).toHaveBeenCalledTimes(3)
     })
 
     it('treats records without updatedAt as oldest when resolving duplicates', async () => {
@@ -231,7 +257,7 @@ describe('db-utils', () => {
 
     it('returns undefined when the query returns no Items', async () => {
       send.mockResolvedValue({})
-      await expect(getUserByEmail('nobody@example.com')).resolves.toBeUndefined()
+      await expect(lookupWithFakeTimers('nobody@example.com')).resolves.toBeUndefined()
     })
 
     it('returns undefined and logs when the query fails', async () => {

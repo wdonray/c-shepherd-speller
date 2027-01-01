@@ -1,6 +1,6 @@
 {
   "name": "c-shepherd-speller",
-  "version": "0.124.11",
+  "version": "0.124.12",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -91,6 +91,7 @@
       "cookie": "0.7.2"
     },
     "@humanfs/node": "0.16.8",
+    "@isaacs/nonrecursive-glob-match": "1.1.15",
     "@smithy/config-resolver": "4.4.0",
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.33"
@@ -99,7 +100,6 @@
     "brace-expansion": "1.1.21",
     "fast-xml-parser": "5.7.0",
     "flatted": "3.4.2",
-    "glob": "15.0.21",
     "js-yaml": "4.3.3",
     "minimatch": "3.1.4",
     "picomatch": "2.3.2",
