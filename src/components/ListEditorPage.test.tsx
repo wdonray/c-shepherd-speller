@@ -737,7 +737,7 @@ describe('ListEditorPage', () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
-    fireEvent.change(screen.getByLabelText('Grade level'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText('Grade level (optional)'), { target: { value: '2' } })
 
     await waitForSave()
     expect(updateList).toHaveBeenCalledWith('l1', expect.objectContaining({ gradeLevel: '2' }))
@@ -946,7 +946,7 @@ describe('ListEditorPage', () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady({ gradeLevel: undefined })
 
-    expect(screen.getByLabelText('Grade level')).toHaveValue('')
+    expect(screen.getByLabelText('Grade level (optional)')).toHaveValue('')
     expect(screen.queryByText('Grade 1')).not.toBeInTheDocument()
   })
 
@@ -954,7 +954,7 @@ describe('ListEditorPage', () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
-    fireEvent.change(screen.getByLabelText('Grade level'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Grade level (optional)'), { target: { value: '' } })
 
     await waitForSave()
     expect(updateList).toHaveBeenCalledWith('l1', expect.objectContaining({ gradeLevel: undefined }))
@@ -2159,7 +2159,7 @@ describe('ListEditorPage per-pattern rule editor (issue #313)', () => {
     it('does not mark a field blurred without changes, even while another edit is pending', async () => {
       await renderReady()
       const nameInput = screen.getByLabelText('List name')
-      const gradeInput = screen.getByLabelText('Grade level')
+      const gradeInput = screen.getByLabelText('Grade level (optional)')
 
       fireEvent.change(nameInput, { target: { value: 'Week 6: Long A' } })
       fireEvent.focus(gradeInput)

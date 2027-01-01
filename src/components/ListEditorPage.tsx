@@ -802,7 +802,7 @@ export default function ListEditorPage({ listId }: { listId: string }) {
           />
         </div>
         <div className="w-44 space-y-1.5">
-          <Label htmlFor="list-grade">Grade level</Label>
+          <Label htmlFor="list-grade">Grade level (optional)</Label>
           <Input
             id="list-grade"
             value={list.gradeLevel ?? ''}
