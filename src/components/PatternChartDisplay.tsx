@@ -344,7 +344,7 @@ export default function PatternChartDisplay({
     return (
       <section
         key={pattern.id}
-        aria-label={`Pattern ${pattern.pattern}`}
+        aria-label={pattern.pattern ? `Pattern ${pattern.pattern}` : 'Untitled pattern'}
         className={cn('min-w-0 rounded-2xl border-[3px] bg-card p-5', border)}
         style={columnStyle}
       >
@@ -401,7 +401,9 @@ export default function PatternChartDisplay({
               poster shows no buttons). Issue #510's frequency eye toggle
               shares the same row. */}
           <div className="flex flex-col items-center">
-            <h2 className="text-2xl font-extrabold text-ink">{pattern.pattern}</h2>
+            <h2 className={cn('text-2xl font-extrabold', pattern.pattern ? 'text-ink' : 'text-muted-foreground')}>
+              {pattern.pattern || 'Untitled pattern'}
+            </h2>
             {(onToggleLock != null || onSaveVideos != null || onToggleFrequency != null) && !isPrint && (
               <div
                 data-testid="pattern-header-buttons"

@@ -98,6 +98,25 @@ describe('PatternChartDisplay', () => {
     expect(screen.getByText('Untitled list')).toBeInTheDocument()
   })
 
+  it('labels a not-yet-named pattern column Untitled pattern instead of rendering an empty heading', () => {
+    const withUnnamed: WordList = {
+      ...list,
+      patterns: [
+        { id: 'p1', sound: 'long a', pattern: 'a_e', frequency: 'common', words: ['cake'] },
+        { id: 'p2', sound: '', pattern: '', words: [] },
+      ],
+    }
+    render(<PatternChartDisplay list={withUnnamed} />)
+    // The named column keeps its usual region label and heading.
+    const named = screen.getByRole('region', { name: 'Pattern a_e' })
+    expect(within(named).getByRole('heading', { name: 'a_e' })).toBeInTheDocument()
+    // The unnamed column announces and shows the same fallback the editor uses.
+    const unnamed = screen.getByRole('region', { name: 'Untitled pattern' })
+    const heading = within(unnamed).getByRole('heading', { name: 'Untitled pattern' })
+    expect(heading).toBeInTheDocument()
+    expect(heading).toHaveClass('text-muted-foreground')
+  })
+
   it('renders one column per pattern, most common first, all equal width', () => {
     render(<PatternChartDisplay list={list} />)
     const aE = screen.getByRole('region', { name: 'Pattern a_e' })
