@@ -344,9 +344,9 @@ describe('Header', () => {
     }
   })
 
-  it.each([['/profile'], [null]])('fills no section outside the nav sections (%s)', (pathname) => {
+  it.each<[string | null]>([['/profile'], [null]])('fills no section outside the nav sections (%s)', (pathname) => {
     mockSignedIn()
-    usePathnameMock.mockReturnValue(pathname)
+    usePathnameMock.mockReturnValue(pathname as never)
     render(<Header />)
 
     for (const name of [/my spelling lists/i, /present/i, /song videos/i]) {

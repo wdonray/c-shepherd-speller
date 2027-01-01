@@ -193,7 +193,7 @@ describe('PatternEditor', () => {
     const spelling = screen.getByLabelText('Pattern spelling')
     expect(spelling).toHaveClass(
       'border-2',
-      'border-line',
+      'border-input',
       'bg-card',
       'focus-visible:border-sky-deep',
       'focus-visible:ring-[3px]'
@@ -202,7 +202,7 @@ describe('PatternEditor', () => {
     const sound = screen.getByLabelText('Target sound')
     expect(sound).toHaveClass(
       'border-2',
-      'border-line',
+      'border-input',
       'bg-card',
       'focus-visible:border-sky-deep',
       'focus-visible:ring-[3px]'
