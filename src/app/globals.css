@@ -26,7 +26,7 @@
   --color-destructive: var(--coral);
   --color-destructive-foreground: var(--on-coral);
   --color-border: var(--line);
-  --color-input: var(--line);
+  --color-input: var(--input-border);
   --color-ring: var(--ring);
 
   --color-ink: var(--ink);
@@ -83,7 +83,9 @@
 
 :root {
   --radius: 0.65rem;
-  /* Light theme: warm paper */
+  /* Light theme: warm paper. --input-border is darker than --line so
+     field boundaries clear 3:1 on paper (WCAG 1.4.11); --sun-ink clears
+     4.5:1 on --sun-soft. */
   --paper: #fff8ee;
   --card: #ffffff;
   --ink: #3b332b;
@@ -91,13 +93,14 @@
   --muted-bg: #f1e8d5;
   --line: #e8d9be;
   --line-deep: #c9b28c;
+  --input-border: #a3805a;
   --leaf: #367b17;
   --leaf-deep: #2e6510;
   --leaf-soft: #e7f6d8;
   --leaf-ink: #2e6510;
   --on-leaf: #ffffff;
   --sun: #ffc42e;
-  --sun-ink: #a06800;
+  --sun-ink: #8a5a00;
   --sun-soft: #fff3d1;
   --sun-deep: #d99e00;
   --sky: #2fa8de;
@@ -130,6 +133,7 @@
   --muted-bg: #3a332a;
   --line: #4a4237;
   --line-deep: #655a48;
+  --input-border: #8f7f66;
   --leaf: #367b17;
   --leaf-deep: #2e6510;
   --leaf-soft: #33431f;
@@ -148,7 +152,7 @@
   --coral-deep: #9c2c14;
   --coral-soft: #4a2418;
   --coral-ink: #ff9a7e;
-  --on-coral: #ffffff;
+  --on-coral: #33150c;
   --plum: #a98bf0;
   --plum-deep: #a98bf0;
   --plum-dark: #55339a;
@@ -172,13 +176,14 @@
   --muted-bg: #f1e8d5;
   --line: #e8d9be;
   --line-deep: #c9b28c;
+  --input-border: #a3805a;
   --leaf: #367b17;
   --leaf-deep: #2e6510;
   --leaf-soft: #e7f6d8;
   --leaf-ink: #2e6510;
   --on-leaf: #ffffff;
   --sun: #ffc42e;
-  --sun-ink: #a06800;
+  --sun-ink: #8a5a00;
   --sun-soft: #fff3d1;
   --sun-deep: #d99e00;
   --sky: #2fa8de;

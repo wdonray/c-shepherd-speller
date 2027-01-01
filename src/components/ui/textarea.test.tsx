@@ -8,7 +8,7 @@ describe('Textarea', () => {
     render(<Textarea />)
     const textarea = screen.getByRole('textbox')
     expect(textarea).toHaveAttribute('data-slot', 'textarea')
-    expect(textarea).toHaveClass('min-h-36', 'rounded-xl', 'border-2', 'border-line')
+    expect(textarea).toHaveClass('min-h-36', 'rounded-xl', 'border-2', 'border-input')
   })
 
   it('merges a custom className', () => {
