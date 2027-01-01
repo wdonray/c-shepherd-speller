@@ -11,8 +11,8 @@ describe('PresentingTipsBar', () => {
   it('shows the presenting tips when not dismissed', () => {
     render(<PresentingTipsBar />)
     expect(screen.getByRole('region', { name: 'Presenting tips' })).toBeInTheDocument()
-    expect(screen.getByText(/Press the fullscreen button for the biggest chart/)).toBeInTheDocument()
-    expect(screen.getByText(/Lock a pattern to hide it/)).toBeInTheDocument()
+    expect(screen.getByText(/Go fullscreen for the biggest chart/)).toBeInTheDocument()
+    expect(screen.getByText(/Lock a pattern to reveal it/)).toBeInTheDocument()
   })
 
   it('dismisses the bar and remembers the choice', () => {

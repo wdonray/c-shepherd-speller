@@ -361,7 +361,9 @@ function DisplayModeInner() {
                 the ambiguous "Lists" label, so the teacher always knows the
                 click returns to the list picker. */}
             <BackBreadcrumb href="/display" label="Present a list" />
-            <h1 className="min-w-0 flex-1 truncate text-xl font-bold text-ink">{list.name}</h1>
+            {/* No toolbar title: the chart title below is the only title
+                (and the page h1), so the name never prints twice. */}
+            <div className="min-w-0 flex-1" aria-hidden="true" />
             {isPrebuilt && <PrebuiltBadge />}
             {/* The list's classroom, clearly shown (issue #263): this is what
                 the old sort-entry picker communicated, now visible up front. */}
@@ -452,6 +454,7 @@ function DisplayModeInner() {
             }
             onSaveVideos={isPrebuilt ? undefined : (patternId, videos) => handleSaveVideos(patternId, videos, list)}
             className={className}
+            titleHeading
             showRules={showRules}
             showUnderlines={showUnderlines}
           />

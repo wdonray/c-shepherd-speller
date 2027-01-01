@@ -65,6 +65,13 @@ interface PatternChartDisplayProps {
    * poster never underlines.
    */
   showUnderlines?: boolean
+  /**
+   * Render the chart title as the page h1. Present mode and the prebuilt
+   * preview set this so the chart title is the only title on the page
+   * (design audit finding 21); print and the landing sample keep a plain
+   * paragraph because their pages carry their own heading.
+   */
+  titleHeading?: boolean
 }
 
 const FREQUENCY_LEVEL: Record<PatternFrequency, PowerBarLevel> = {
@@ -112,6 +119,7 @@ export default function PatternChartDisplay({
   showRules = true,
   variant = 'present',
   showUnderlines = false,
+  titleHeading = false,
 }: PatternChartDisplayProps) {
   /**
    * The pattern whose song-video modal is open (issue #401). Stored as an
@@ -583,7 +591,11 @@ export default function PatternChartDisplay({
   return (
     <div className={cn('force-light w-full rounded-[20px] bg-background p-6 sm:p-10', isPrint && 'print-chart')}>
       <div className="mb-8 text-center">
-        <p className="text-[30px] font-extrabold text-ink">{list.name || 'Untitled list'}</p>
+        {titleHeading ? (
+          <h1 className="text-[30px] font-extrabold text-ink">{list.name || 'Untitled list'}</h1>
+        ) : (
+          <p className="text-[30px] font-extrabold text-ink">{list.name || 'Untitled list'}</p>
+        )}
         {ordersByFrequency && (
           <p className="mt-1 text-sm font-semibold text-muted-foreground">Most common spelling first</p>
         )}

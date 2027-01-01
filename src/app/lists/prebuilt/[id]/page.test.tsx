@@ -3,7 +3,11 @@ import { render, screen } from '@testing-library/react'
 import PrebuiltWeekPage, { metadata } from './page'
 
 vi.mock('@/components/PatternChartDisplay', () => ({
-  default: ({ list }: { list: { name: string } }) => <div data-testid="pattern-chart" data-name={list.name} />,
+  default: ({ list, titleHeading }: { list: { name: string }; titleHeading?: boolean }) => (
+    <div data-testid="pattern-chart" data-name={list.name}>
+      {titleHeading && <h1>{list.name}</h1>}
+    </div>
+  ),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -21,7 +25,7 @@ describe('PrebuiltWeekPage', () => {
 
   it('renders a look-only chart preview for a known week', async () => {
     render(await PrebuiltWeekPage({ params: Promise.resolve({ id: 'prebuilt-g1-w01' }) }))
-    expect(screen.getByRole('heading', { name: 'Grade 1 - Week 1' })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { name: 'Grade 1 - Week 1' })).toHaveLength(1)
     expect(screen.getByText('Ready-made')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'My Spelling Lists' })).toHaveAttribute('href', '/lists')
     expect(screen.getByText(/This preview is just for looking/)).toBeInTheDocument()

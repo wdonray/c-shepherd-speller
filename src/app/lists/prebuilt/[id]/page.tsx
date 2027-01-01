@@ -32,10 +32,9 @@ export default async function PrebuiltWeekPage({ params }: { params: Promise<{ i
       <ReportPageName name={week.title} />
       <BackBreadcrumb href="/lists" label="My Spelling Lists" />
       <div className="mt-2 space-y-1">
-        <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-bold">{week.title}</h1>
-          <PrebuiltBadge />
-        </div>
+        {/* No page title here: the chart title below is the only title
+            (and the page h1), so the week name never prints twice. */}
+        <PrebuiltBadge />
         <p className="text-[15px] text-muted-foreground">
           {prebuiltGradeLabel(week.grade)}: {countLabel(week.patterns.length, 'pattern')},{' '}
           {countLabel(totalWords, 'word')}.{week.lessons ? ` UFLI ${week.lessons}.` : ''} This preview is just for
@@ -47,7 +46,7 @@ export default async function PrebuiltWeekPage({ params }: { params: Promise<{ i
         <PrebuiltWeekActions week={week} />
       </div>
       <div className="mt-6">
-        <PatternChartDisplay list={list} variant="present" />
+        <PatternChartDisplay list={list} variant="present" titleHeading />
       </div>
     </div>
   )

@@ -702,7 +702,7 @@ describe('DisplayMode', () => {
     await waitFor(() => {
       expect(screen.getByRole('region', { name: 'Presenting tips' })).toBeInTheDocument()
     })
-    expect(screen.getByText(/Press the fullscreen button for the biggest chart/)).toBeInTheDocument()
+    expect(screen.getByText(/Go fullscreen for the biggest chart/)).toBeInTheDocument()
   })
 
   it('shows the "Why this chart?" button next to the list name', async () => {
@@ -717,7 +717,7 @@ describe('DisplayMode', () => {
     expect(screen.getByRole('dialog', { name: 'Why this chart?' })).toBeInTheDocument()
   })
 
-  it('truncates a long list name so it cannot push the header controls off (issue #312)', async () => {
+  it('shows a long list name once, as the chart title, not in the toolbar', async () => {
     mockListParam('l1')
     getListWithClassroom.mockResolvedValue({
       list: { ...list, name: 'A very long list name that would crowd every control' },
@@ -730,8 +730,9 @@ describe('DisplayMode', () => {
         screen.getByRole('heading', { name: 'A very long list name that would crowd every control' })
       ).toBeInTheDocument()
     })
-    const heading = screen.getByRole('heading', { name: 'A very long list name that would crowd every control' })
-    expect(heading).toHaveClass('min-w-0', 'flex-1', 'truncate')
+    expect(
+      screen.getAllByRole('heading', { name: 'A very long list name that would crowd every control' })
+    ).toHaveLength(1)
   })
 
   it('shows the mobile chart options menu trigger in the chart header (issue #312)', async () => {

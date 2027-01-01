@@ -54,6 +54,13 @@ describe('PatternChartDisplay', () => {
     expect(within(aE).getByText('long a')).toBeInTheDocument()
   })
 
+  it('renders the chart title as the page heading only when titleHeading is set', () => {
+    const { rerender } = render(<PatternChartDisplay list={list} />)
+    expect(screen.queryByRole('heading', { name: 'Week 5: Long A' })).not.toBeInTheDocument()
+    rerender(<PatternChartDisplay list={list} titleHeading />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Week 5: Long A' })).toBeInTheDocument()
+  })
+
   it('sorts patterns without a frequency last and shows no power bar for them (issue #548)', () => {
     const mixed: WordList = {
       ...list,
