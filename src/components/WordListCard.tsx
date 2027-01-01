@@ -22,6 +22,12 @@ interface WordListCardProps {
   /** Show the pattern preview rows with power bars. Defaults to true. */
   showPreview?: boolean
   /**
+   * Show the first few words under the pattern preview (design audit
+   * finding 11). Used by the ready-made library, where the words are what
+   * the teacher is choosing between. Off everywhere else.
+   */
+  showWords?: boolean
+  /**
    * When provided, the whole card becomes a link to this URL (stretched-link
    * pattern) and the primary action button is omitted. Other buttons (Present,
    * Delete) stay interactive above the link overlay.
@@ -72,6 +78,9 @@ const frequencyToLevel: Record<PatternFrequency, PowerBarLevel> = {
 /** Max patterns shown in the card preview; a "+N more" indicator covers the rest. */
 const MAX_PREVIEW_PATTERNS = 4
 
+/** Max words shown in the word preview; an "and N more" tail covers the rest. */
+const MAX_PREVIEW_WORDS = 6
+
 /** Summary card for a pattern-based word list. */
 export default function WordListCard({
   list,
@@ -80,6 +89,7 @@ export default function WordListCard({
   showPresent = true,
   primaryLabel,
   showPreview = true,
+  showWords = false,
   href,
   hoverLift = false,
   isFavorite = false,
@@ -92,12 +102,22 @@ export default function WordListCard({
   const patternCount = list.patterns.length
   const visiblePatterns = list.patterns.slice(0, MAX_PREVIEW_PATTERNS)
   const hiddenPatternCount = patternCount - visiblePatterns.length
+  const previewWords = showWords ? list.patterns.flatMap((p) => p.words).slice(0, MAX_PREVIEW_WORDS) : []
+  const hiddenWordCount = wordCount - previewWords.length
   const accent = LIST_ACCENT_CLASSES[resolveListColor(list)]
+  // The action row only renders when it holds a control; href cards with
+  // no Present or Delete (ready-made library, pickers) used to carry an
+  // empty row as dead space at the card's foot (design audit finding 11).
+  const hasActions = !href || showPresent || !!onDelete
 
   return (
     <Card
       className={cn(
         'relative overflow-hidden',
+        // Whole-card links (ready-made library, pickers) say so on hover:
+        // the border takes the list's accent color. Border color only, so
+        // nothing shifts; keyboard focus gets the link's outline below.
+        href && cn('cursor-pointer transition-colors', accent.hoverBorder),
         hoverLift &&
           // Hover lift (issues #268, #290): moved here from present-mode word
           // cards so the list to present or practice is unmistakable on hover.
@@ -179,32 +199,41 @@ export default function WordListCard({
             )}
           </>
         )}
-        <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-2">
-          {!href && (
-            <Button size="sm" onClick={() => onOpen?.(list)}>
-              {primaryLabel}
-            </Button>
-          )}
-          {showPresent && (
-            <Button size="sm" variant="secondary" asChild>
-              <Link href={`/display?list=${encodeURIComponent(list.id)}`}>Present</Link>
-            </Button>
-          )}
-          {onDelete && (
-            // Design audit finding 10: Delete is a quiet text action at the
-            // end of the row, not a filled red button competing with Edit.
-            // The parent's confirm dialog still guards the actual delete.
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => onDelete(list)}
-              aria-label={`Delete ${list.name}`}
-              className="ml-auto px-3 text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10"
-            >
-              Delete
-            </Button>
-          )}
-        </div>
+        {previewWords.length > 0 && (
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            <span className="sr-only">Words include </span>
+            {previewWords.join(', ')}
+            {hiddenWordCount > 0 && `, and ${hiddenWordCount} more`}
+          </p>
+        )}
+        {hasActions && (
+          <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-2">
+            {!href && (
+              <Button size="sm" onClick={() => onOpen?.(list)}>
+                {primaryLabel}
+              </Button>
+            )}
+            {showPresent && (
+              <Button size="sm" variant="secondary" asChild>
+                <Link href={`/display?list=${encodeURIComponent(list.id)}`}>Present</Link>
+              </Button>
+            )}
+            {onDelete && (
+              // Design audit finding 10: Delete is a quiet text action at the
+              // end of the row, not a filled red button competing with Edit.
+              // The parent's confirm dialog still guards the actual delete.
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => onDelete(list)}
+                aria-label={`Delete ${list.name}`}
+                className="ml-auto px-3 text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10"
+              >
+                Delete
+              </Button>
+            )}
+          </div>
+        )}
       </div>
       {href && (
         <Link

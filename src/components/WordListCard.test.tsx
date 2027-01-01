@@ -294,4 +294,46 @@ describe('WordListCard', () => {
     render(<WordListCard list={list} onOpen={vi.fn()} primaryLabel="Edit list" />)
     expect(screen.queryByTestId('custom-badge')).not.toBeInTheDocument()
   })
+
+  it('shows the first six words with an and-N-more tail when showWords is set (design audit finding 11)', () => {
+    const manyWords: WordList = {
+      ...list,
+      patterns: [
+        {
+          id: 'p1',
+          sound: 'short a',
+          pattern: 'a',
+          frequency: 'common',
+          words: ['cat', 'cap', 'map', 'sat', 'bat', 'hat', 'rat', 'mat'],
+        },
+      ],
+    }
+    render(
+      <WordListCard list={manyWords} primaryLabel="Preview" showPresent={false} showWords href="/lists/prebuilt/x" />
+    )
+    expect(screen.getByText(/cat, cap, map, sat, bat, hat, and 2 more/)).toBeInTheDocument()
+  })
+
+  it('shows every word without a tail when six or fewer, and none by default', () => {
+    const { unmount } = render(
+      <WordListCard list={list} primaryLabel="Preview" showPresent={false} showWords href="/lists/prebuilt/x" />
+    )
+    expect(screen.getByText(/cake, bake, rain/)).toBeInTheDocument()
+    expect(screen.queryByText(/and \d+ more/)).not.toBeInTheDocument()
+    unmount()
+    render(<WordListCard list={list} onOpen={vi.fn()} primaryLabel="Edit list" />)
+    expect(screen.queryByText(/cake, bake, rain/)).not.toBeInTheDocument()
+  })
+
+  it('renders no empty action row on a whole-card link with no other actions', () => {
+    const { container } = render(
+      <WordListCard list={list} primaryLabel="Preview" showPresent={false} href="/lists/prebuilt/x" />
+    )
+    expect(container.querySelector('.mt-auto')).not.toBeInTheDocument()
+    // The whole card is the link, with a hover border and focus outline.
+    const card = container.querySelector('[data-slot="card"]')
+    expect(card).toHaveClass('cursor-pointer')
+    expect(card?.className).toMatch(/hover:border-/)
+    expect(screen.getByRole('link', { name: 'Preview: Week 5: Long A' })).toHaveClass('focus-visible:outline-2')
+  })
 })

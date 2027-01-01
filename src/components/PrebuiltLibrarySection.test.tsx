@@ -21,6 +21,14 @@ describe('PrebuiltLibrarySection', () => {
     expect(link).toHaveAttribute('href', '/lists/prebuilt/prebuilt-g1-w01')
   })
 
+  it('previews the first words on each ready-made card (design audit finding 11)', () => {
+    render(<PrebuiltLibrarySection />)
+    const grid = screen.getByTestId('prebuilt-grid')
+    const week1 = getPrebuiltWeeks('standard', '1').find((w) => w.id === 'prebuilt-g1-w01')!
+    const firstWords = week1.patterns.flatMap((p) => p.words).slice(0, 6)
+    expect(within(grid).getByText(new RegExp(firstWords.join(', ')))).toBeInTheDocument()
+  })
+
   it('switches grades with the pill tabs', () => {
     render(<PrebuiltLibrarySection />)
     fireEvent.click(screen.getByRole('tab', { name: 'K' }))
