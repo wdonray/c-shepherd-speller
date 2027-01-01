@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react'
 import { useSession } from 'next-auth/react'
 import Dashboard from './Dashboard'
 import { clearActivity, logActivity } from '@/lib/activity'
@@ -368,6 +368,58 @@ describe('Dashboard', () => {
     expect(reportError).not.toHaveBeenCalled()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByText('No word lists yet')).toBeInTheDocument()
+  })
+
+  it('retries once after a 403 so a brand-new signup never sees the error card', async () => {
+    // Right after sign-in the user record may not be provisioned or visible
+    // through the EmailIndex GSI yet, so the first lists fetch can 403 even
+    // though the session is valid (GitHub #583). One delayed retry covers it.
+    vi.useFakeTimers()
+    try {
+      getLists.mockRejectedValueOnce(new HttpError('Forbidden', 403)).mockResolvedValueOnce([list])
+      render(<Dashboard {...defaultProps} />)
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+      // First fetch 403'd; the retry is pending and no error has surfaced.
+      expect(getLists).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(reportError).not.toHaveBeenCalled()
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000)
+      })
+      expect(getLists).toHaveBeenCalledTimes(2)
+      expect(screen.getByText('My word lists (1)')).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(reportError).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+      // Drop any unconsumed once-implementations so they cannot leak into
+      // the next test (clearAllMocks keeps the once queue).
+      getLists.mockReset()
+    }
+  })
+
+  it('shows the error card when the 403 retry also fails', async () => {
+    vi.useFakeTimers()
+    try {
+      getLists
+        .mockRejectedValueOnce(new HttpError('Forbidden', 403))
+        .mockRejectedValueOnce(new HttpError('Forbidden', 403))
+      render(<Dashboard {...defaultProps} />)
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000)
+      })
+      expect(getLists).toHaveBeenCalledTimes(2)
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not load your lists')
+      expect(reportError).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+      getLists.mockReset()
+    }
   })
 
   it('reloads lists when the lists-changed event fires', async () => {

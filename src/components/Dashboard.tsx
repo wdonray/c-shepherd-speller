@@ -378,6 +378,16 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
     setListsLoading(true)
     setLoadError(false)
     getLists()
+      .catch(async (error: unknown) => {
+        if (!(error instanceof HttpError) || error.status !== 403) throw error
+        // A 403 right after sign-in usually means the user record is not
+        // provisioned or not yet visible through the EmailIndex GSI, not a
+        // real failure (GitHub #583). The skeleton stays up during the
+        // wait; one delayed retry keeps a brand-new teacher off the error
+        // card. A second failure falls through to the error handling below.
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        return getLists()
+      })
       .then(setLists)
       .catch((error: unknown) => {
         if (error instanceof HttpError && error.status === 401) {
