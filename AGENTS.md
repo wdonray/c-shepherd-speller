@@ -11,6 +11,13 @@ he decides, you execute. He verifies your work as a habit, be precise.
 - Solves slow list-building and hard classroom display.
 - Pattern chart display is the teacher-preferred format (not a tree).
 - Not a game site, not a curriculum replacement, not student-facing.
+- **Scope copy is settled (design audit, Jan 1, 2027):** elementary
+  (K-5), "Free for elementary teachers", and the word is "tool", not
+  "toolkit". One scope and free statement everywhere, landing, auth,
+  metadata, email, and docs. "Free" is present tense only, never
+  "always free". The full audit record is
+  `docs/design-audit-2027-01-01.md`; check it before undoing an audit
+  decision.
 
 ## Workflow
 
@@ -72,6 +79,25 @@ hyphen-free dummy creds, e.g. `e2edummyid`).
 - Never disable auto-merge on someone else's PR.
 
 ## UI conventions
+
+- **One primary action per screen.** Each screen has a single filled
+  primary action; everything else is secondary, quiet text, or a plain
+  link. Destructive actions are quiet text actions guarded by a confirm
+  dialog, never filled buttons competing with the primary action
+  (design audit findings 1-7 and 10).
+- **Empty states must not reference removed features.** When a feature
+  or section is removed, sweep the empty states, help copy, and
+  getting-started steps that mention it in the same change. An empty
+  state's call to action is the one next step, not a tour of the app.
+- **Validation is inline, with reserved geometry.** Field errors render
+  under their field in space reserved before the error exists, so an
+  error appearing never shifts the form (design audit finding 18).
+  Optional fields say "(optional)" in the label text; there are no
+  Optional pills (finding 23).
+- **One type scale: 13px caption / 15px body / 17px lead.** New copy
+  picks one of the three. Deliberate exceptions are present/sort
+  projector sizes, print point sizes, and display headings above lead
+  (design audit finding 19).
 
 - **Skeleton loaders only when the layout is known.** A skeleton is a
   promise about geometry: use one only when the loading page's layout is
