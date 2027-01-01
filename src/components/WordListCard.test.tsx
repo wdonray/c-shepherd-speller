@@ -325,6 +325,19 @@ describe('WordListCard', () => {
     expect(screen.queryByText(/cake, bake, rain/)).not.toBeInTheDocument()
   })
 
+  it('shows no word preview when the list has no words yet', () => {
+    render(
+      <WordListCard
+        list={{ ...list, patterns: [{ id: 'p1', sound: 'long a', pattern: 'a_e', words: [] }] }}
+        primaryLabel="Preview"
+        showPresent={false}
+        showWords
+        href="/lists/prebuilt/x"
+      />
+    )
+    expect(screen.queryByText(/Words include/)).not.toBeInTheDocument()
+  })
+
   it('renders no empty action row on a whole-card link with no other actions', () => {
     const { container } = render(
       <WordListCard list={list} primaryLabel="Preview" showPresent={false} href="/lists/prebuilt/x" />

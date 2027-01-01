@@ -1138,6 +1138,24 @@ describe('PatternEditor details disclosure (design audit finding 9)', () => {
     expect(screen.getByText('Rule added · Keyword image set · 1 video · Locked')).toBeInTheDocument()
   })
 
+  it('summarizes a keyword photo and plural videos while collapsed', () => {
+    render(
+      <PatternEditor
+        pattern={{
+          ...basePattern,
+          keywordImage: 'data:image/png;base64,x',
+          videos: [
+            { videoId: 'v1', title: 'One', channel: 'Channel', source: 'curated' },
+            { videoId: 'v2', title: 'Two', channel: 'Channel', source: 'curated' },
+          ],
+        }}
+        onChange={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+    expect(screen.getByText('Keyword image set · 2 videos')).toBeInTheDocument()
+  })
+
   it('shows no summary when nothing is set yet, and names an untitled pattern plainly', () => {
     render(<PatternEditor pattern={{ ...basePattern, pattern: '' }} onChange={vi.fn()} onRemove={vi.fn()} />)
     const toggle = screen.getByRole('button', { name: 'More details for this pattern' })

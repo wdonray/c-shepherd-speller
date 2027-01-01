@@ -67,6 +67,9 @@ describe('PatternChartDisplay', () => {
     const eigh = screen.getByRole('region', { name: 'Pattern eigh' })
     const ay = screen.getByRole('region', { name: 'Pattern ay' })
     expect(eigh.compareDocumentPosition(ay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // A pattern with no frequency still counts as its own last level, so
+    // the order label shows.
+    expect(screen.getByText('Most common spelling first')).toBeInTheDocument()
     expect(within(ay).queryByTestId('frequency-row')).not.toBeInTheDocument()
     expect(within(ay).queryByRole('img', { name: /Frequency:/ })).not.toBeInTheDocument()
   })
