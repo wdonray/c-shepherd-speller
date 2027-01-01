@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPrebuiltWeek, UFLI_DISCLAIMER } from '@/lib/prebuilt-lists'
 import { LandingHeader } from '@/components/landing/LandingHeader'
-import { LandingFooter } from '@/components/landing/LandingFooter'
+import { Footer } from '@/components/Footer'
 import PrintButton from './print-button'
 
 export const metadata: Metadata = {
@@ -140,7 +140,7 @@ export default function UfliLesson84AiAyPage() {
           <p className="mt-10 text-sm text-muted-foreground">{UFLI_DISCLAIMER}</p>
         </div>
       </main>
-      <LandingFooter />
+      <Footer />
     </div>
   )
 }

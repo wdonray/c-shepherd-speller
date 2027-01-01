@@ -30,16 +30,16 @@ describe('Footer', () => {
     expect(screen.getByText('PatternSpell. Made for elementary classrooms.')).toBeInTheDocument()
   })
 
-  it('renders the Privacy link to the public privacy policy', () => {
+  it('renders the Privacy Policy link, with the same label as the landing footer', () => {
     render(<Footer />)
-    const link = screen.getByRole('link', { name: 'Privacy' })
+    const link = screen.getByRole('link', { name: 'Privacy Policy' })
     expect(link).toHaveAttribute('href', '/privacy')
     expect(link).not.toHaveAttribute('target', '_blank')
   })
 
-  it('renders the Terms link to the public terms of service', () => {
+  it('renders the Terms of Service link, with the same label as the landing footer', () => {
     render(<Footer />)
-    const link = screen.getByRole('link', { name: 'Terms' })
+    const link = screen.getByRole('link', { name: 'Terms of Service' })
     expect(link).toHaveAttribute('href', '/terms')
     expect(link).not.toHaveAttribute('target', '_blank')
   })

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { LandingHeader } from './LandingHeader'
-import { LandingFooter } from './LandingFooter'
 
 describe('LandingHeader', () => {
   it('links the brand to the landing page', () => {
@@ -55,13 +54,5 @@ describe('LandingHeader', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-})
-
-describe('LandingFooter', () => {
-  it('links the legal pages', () => {
-    render(<LandingFooter />)
-    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
-    expect(screen.getByRole('link', { name: /terms of service/i })).toHaveAttribute('href', '/terms')
   })
 })

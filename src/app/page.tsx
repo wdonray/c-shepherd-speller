@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { LandingHeader } from '@/components/landing/LandingHeader'
-import { LandingFooter } from '@/components/landing/LandingFooter'
+import { Footer } from '@/components/Footer'
 import { SampleChart } from '@/components/landing/SampleChart'
 import { SignedInRedirect } from '@/components/landing/SignedInRedirect'
 
@@ -159,7 +159,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <LandingFooter />
+      <Footer />
     </div>
   )
 }
