@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -42,6 +42,7 @@ export default function FeedbackForm() {
   const [sent, setSent] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileHandle>(null)
+  const attachmentInputRef = useRef<HTMLInputElement>(null)
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
   function reset() {
@@ -77,6 +78,12 @@ export default function FeedbackForm() {
       return
     }
     setAttachment(file)
+    setFieldErrors((prev) => ({ ...prev, attachment: undefined }))
+  }
+
+  function clearAttachment() {
+    if (attachmentInputRef.current) attachmentInputRef.current.value = ''
+    setAttachment(null)
     setFieldErrors((prev) => ({ ...prev, attachment: undefined }))
   }
 
@@ -218,11 +225,36 @@ export default function FeedbackForm() {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="feedback-attachment">Screenshot (optional)</Label>
-        <Input
+        {/* Styled upload button in place of the native file input look. The
+            real input stays in the DOM with its label; it leaves the tab
+            order because the button is the keyboard path to the picker. */}
+        <div className="flex min-w-0 items-center gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => attachmentInputRef.current?.click()}
+            className={fieldErrors.attachment ? 'border-destructive' : undefined}
+          >
+            <Upload className="size-4" aria-hidden="true" />
+            {attachment ? 'Change screenshot' : 'Choose screenshot'}
+          </Button>
+          <span className="min-w-0 truncate text-sm text-muted-foreground" aria-live="polite">
+            {attachment ? attachment.name : 'No file chosen'}
+          </span>
+          {attachment && (
+            <Button type="button" variant="ghost" size="sm" onClick={clearAttachment}>
+              Remove
+            </Button>
+          )}
+        </div>
+        <input
+          ref={attachmentInputRef}
           id="feedback-attachment"
           type="file"
           accept="image/png,image/jpeg,image/gif,image/webp"
           onChange={handleAttachmentChange}
+          tabIndex={-1}
+          className="sr-only"
           aria-invalid={fieldErrors.attachment ? true : undefined}
           aria-describedby={fieldErrors.attachment ? 'feedback-attachment-error' : 'feedback-attachment-hint'}
         />
