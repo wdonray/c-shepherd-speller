@@ -86,4 +86,14 @@ describe('EmailForgotPasswordPage', () => {
       expect(screen.getByRole('button', { name: /sending code/i })).toBeDisabled()
     })
   })
+
+  it('shows an inline error instead of a native bubble on an empty submit', () => {
+    render(<EmailForgotPasswordPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: /send reset code/i }))
+
+    expect(screen.getByText('Enter your email address.')).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByLabelText(/email/i))
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

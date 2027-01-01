@@ -162,4 +162,14 @@ describe('EmailVerifyPage', () => {
       expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
     })
   })
+
+  it('shows an inline error instead of a native bubble on an empty submit', () => {
+    renderWithEmail('teacher@school.org')
+
+    fireEvent.click(screen.getByRole('button', { name: /verify email/i }))
+
+    expect(screen.getByText('Enter the code from your email.')).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByLabelText(/verification code/i))
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

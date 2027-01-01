@@ -9,6 +9,13 @@ import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 import { EmailAuthCard } from '../_components/email-auth-card'
 import { AuthFeedback } from '../_components/auth-feedback'
+import {
+  AuthField,
+  useAuthValidation,
+  validateEmail,
+  validateName,
+  validateNewPassword,
+} from '../_components/auth-field'
 import TurnstileWidget, { type TurnstileHandle } from '../_components/turnstile-widget'
 import { reportError } from '@/lib/report-error'
 
@@ -33,10 +40,12 @@ export default function EmailSignUpPage() {
   const [isLoading, setIsLoading] = useState(false)
   const turnstileRef = useRef<TurnstileHandle>(null)
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  const validation = useAuthValidation({ name: validateName, email: validateEmail, password: validateNewPassword })
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorCode(null)
+    if (!validation.validate({ name, email, password })) return
     setIsLoading(true)
     try {
       // Invisible Turnstile challenge; skipped entirely when no site key is
@@ -70,7 +79,7 @@ export default function EmailSignUpPage() {
 
   return (
     <EmailAuthCard title="Create your account" subtitle="One account for all of your spelling lists.">
-      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
+      <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-5">
         {errorCode === 'email-in-use' ? (
           <AuthFeedback tone="error">
             {ERROR_COPY['email-in-use']}{' '}
@@ -86,8 +95,7 @@ export default function EmailSignUpPage() {
         ) : errorCode ? (
           <AuthFeedback tone="error">{ERROR_COPY[errorCode] ?? FALLBACK_ERROR}</AuthFeedback>
         ) : null}
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">Your name</Label>
+        <AuthField id="name" label="Your name" error={validation.errors.name}>
           <Input
             id="name"
             name="name"
@@ -97,12 +105,15 @@ export default function EmailSignUpPage() {
             maxLength={100}
             placeholder="Jordan Lee"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value)
+              validation.clearError('name')
+            }}
             disabled={isLoading}
+            {...validation.inputProps('name')}
           />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
+        </AuthField>
+        <AuthField id="email" label="Email" error={validation.errors.email}>
           <Input
             id="email"
             name="email"
@@ -111,12 +122,20 @@ export default function EmailSignUpPage() {
             required
             placeholder="you@school.org"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              validation.clearError('email')
+            }}
             disabled={isLoading}
+            {...validation.inputProps('email')}
           />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Password</Label>
+        </AuthField>
+        <AuthField
+          id="password"
+          label="Password"
+          error={validation.errors.password}
+          hint="At least 8 characters, with uppercase, lowercase, a number, and a symbol."
+        >
           <Input
             id="password"
             name="password"
@@ -125,13 +144,14 @@ export default function EmailSignUpPage() {
             required
             minLength={8}
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value)
+              validation.clearError('password')
+            }}
             disabled={isLoading}
+            {...validation.inputProps('password', 'password-hint')}
           />
-          <p className="text-[13px] leading-5 text-muted-foreground">
-            At least 8 characters, with uppercase, lowercase, a number, and a symbol.
-          </p>
-        </div>
+        </AuthField>
         {/* Honeypot: positioned off-screen, never focusable, ignored by assistive tech. */}
         <div aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0">
           <Label htmlFor="website">Website</Label>

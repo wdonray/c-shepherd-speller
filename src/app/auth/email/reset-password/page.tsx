@@ -5,10 +5,10 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 import { EmailAuthCard } from '../_components/email-auth-card'
 import { AuthFeedback } from '../_components/auth-feedback'
+import { AuthField, useAuthValidation, validateCode, validateNewPassword } from '../_components/auth-field'
 import { reportError } from '@/lib/report-error'
 
 const ERROR_COPY: Record<string, string> = {
@@ -28,10 +28,12 @@ function EmailResetPasswordForm() {
   const [errorCode, setErrorCode] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [done, setDone] = useState(false)
+  const validation = useAuthValidation({ code: validateCode, 'new-password': validateNewPassword })
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorCode(null)
+    if (!validation.validate({ code, 'new-password': newPassword })) return
     setIsLoading(true)
     try {
       const response = await fetch('/api/auth/email/reset-password', {
@@ -81,7 +83,7 @@ function EmailResetPasswordForm() {
 
   return (
     <EmailAuthCard title="Choose a new password" subtitle="Enter the code from your email, then pick a new password.">
-      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
+      <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-5">
         {errorCode ? <AuthFeedback tone="error">{ERROR_COPY[errorCode] ?? FALLBACK_ERROR}</AuthFeedback> : null}
         <p className="text-sm leading-6 text-muted-foreground">
           We sent a reset code to <span className="font-medium text-ink">{email}</span>.{' '}
@@ -89,8 +91,7 @@ function EmailResetPasswordForm() {
             Use a different email
           </Link>
         </p>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="code">Reset code</Label>
+        <AuthField id="code" label="Reset code" error={validation.errors.code}>
           <Input
             id="code"
             name="code"
@@ -100,12 +101,20 @@ function EmailResetPasswordForm() {
             required
             placeholder="123456"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => {
+              setCode(event.target.value)
+              validation.clearError('code')
+            }}
             disabled={isLoading}
+            {...validation.inputProps('code')}
           />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="new-password">New password</Label>
+        </AuthField>
+        <AuthField
+          id="new-password"
+          label="New password"
+          error={validation.errors['new-password']}
+          hint="At least 8 characters, with uppercase, lowercase, a number, and a symbol."
+        >
           <Input
             id="new-password"
             name="new-password"
@@ -114,13 +123,14 @@ function EmailResetPasswordForm() {
             required
             minLength={8}
             value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
+            onChange={(event) => {
+              setNewPassword(event.target.value)
+              validation.clearError('new-password')
+            }}
             disabled={isLoading}
+            {...validation.inputProps('new-password', 'new-password-hint')}
           />
-          <p className="text-[13px] leading-5 text-muted-foreground">
-            At least 8 characters, with uppercase, lowercase, a number, and a symbol.
-          </p>
-        </div>
+        </AuthField>
         <Button type="submit" className="mt-2 w-full" disabled={isLoading}>
           {isLoading ? (
             <>
