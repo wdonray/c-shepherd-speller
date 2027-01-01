@@ -11,7 +11,14 @@
  * Mirrors the SES setup in `feedback-email.ts`: same region default, same
  * optional explicit credentials, same header sanitization. Kept as a
  * separate module with its own SIGNUP_* env vars so the signup notification
- * is configured independently of the feedback form.
+ * is configured independently of the feedback form. When the SIGNUP_SES_*
+ * credential pair is unset, it falls back to the FEEDBACK_SES_* pair (same
+ * AWS account and SES identity): the SIGNUP_* vars were missing from the
+ * amplify.yml env allowlist, so in production they were always undefined
+ * and the SDK credential chain found nothing in the Amplify SSR runtime
+ * (Sentry PATTERNSPELL-J, Dec 2, 2026). The fallback keeps the notification
+ * working even if the SIGNUP_* vars are never set in the Amplify console;
+ * a set SIGNUP_* pair still wins.
  *
  * SES is the cheapest reliable option here: the repo already depends on
  * @aws-sdk/client-ses and sends the feedback form through it, so there is
@@ -43,8 +50,12 @@ function createClient(): SESClient {
   const config: SESClientConfig = { region: sesRegion() }
   const accessKeyId = process.env.SIGNUP_SES_ACCESS_KEY_ID
   const secretAccessKey = process.env.SIGNUP_SES_SECRET_ACCESS_KEY
+  const feedbackAccessKeyId = process.env.FEEDBACK_SES_ACCESS_KEY_ID
+  const feedbackSecretAccessKey = process.env.FEEDBACK_SES_SECRET_ACCESS_KEY
   if (accessKeyId && secretAccessKey) {
     config.credentials = { accessKeyId, secretAccessKey }
+  } else if (feedbackAccessKeyId && feedbackSecretAccessKey) {
+    config.credentials = { accessKeyId: feedbackAccessKeyId, secretAccessKey: feedbackSecretAccessKey }
   }
   return new SESClient(config)
 }
