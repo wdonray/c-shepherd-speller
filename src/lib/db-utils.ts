@@ -176,11 +176,14 @@ export async function getUserByEmail(email: string) {
   try {
     let result = await docClient.send(command)
     let items = (result.Items ?? []) as IUser[]
-    if (items.length === 0) {
-      // The EmailIndex GSI is eventually consistent. Right after sign-in the
-      // user record may exist but not be visible yet, causing spurious 403s
-      // (Sentry #227). One short retry covers the typical propagation lag.
-      await new Promise((resolve) => setTimeout(resolve, 200))
+    // The EmailIndex GSI is eventually consistent. Right after sign-in the
+    // user record may exist but not be visible yet, or the background
+    // provisioning POST may not have landed, causing spurious 403s
+    // (Sentry #227, GitHub #583). Retry with backoff; the latency lands
+    // only on the empty path, never on a normal lookup.
+    for (const delay of [200, 400, 800]) {
+      if (items.length > 0) break
+      await new Promise((resolve) => setTimeout(resolve, delay))
       result = await docClient.send(command)
       items = (result.Items ?? []) as IUser[]
     }
