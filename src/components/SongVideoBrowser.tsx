@@ -17,6 +17,7 @@ import {
 import { useBlockedVideos } from '@/hooks/useBlockedVideos'
 import { getVideoLibrary } from '@/lib/video-library-api'
 import { reportError } from '@/lib/report-error'
+import { countLabel } from '@/lib/plural'
 import type { PatternVideo } from '@/models/WordList'
 import SongVideoCard from './SongVideoCard'
 import PatternVideoModal from './PatternVideoModal'
@@ -164,7 +165,7 @@ export default function SongVideoBrowser() {
       </div>
 
       <p className="text-sm text-muted-foreground" role="status">
-        Showing {entries.length} of {collection.length} videos
+        Showing {entries.length} of {countLabel(collection.length, 'video')}
       </p>
 
       {loading ? (

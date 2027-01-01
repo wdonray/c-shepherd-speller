@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import { createList, getLists, notifyListsChanged, updateList } from '@/lib/lists-api'
 import { generatePatternId, isDuplicatePatternPair, type SpellingPattern, type WordList } from '@/models/WordList'
 import { prebuiltGradeLabel, type PrebuiltWeek } from '@/lib/prebuilt-lists'
+import { countLabel } from '@/lib/plural'
 
 /** The schema cap on patterns per list; the API rejects more. */
 const MAX_PATTERNS_PER_LIST = 20
@@ -203,7 +204,9 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[17px] font-bold text-ink">{list.name}</span>
-                        <span className="block text-[13px] text-muted-foreground">{list.patterns.length} patterns</span>
+                        <span className="block text-[13px] text-muted-foreground">
+                          {countLabel(list.patterns.length, 'pattern')}
+                        </span>
                       </span>
                     </label>
                   ))}
@@ -254,7 +257,7 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
                         {p.pattern}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[15px] text-muted-foreground">
-                        {p.sound} · {p.words.length} words
+                        {p.sound} · {countLabel(p.words.length, 'word')}
                         {isDuplicate && targetList && ` · already in ${targetList.name}`}
                       </span>
                     </label>
@@ -273,8 +276,8 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
               )}
               {overCap && targetList && (
                 <p role="alert" className="text-[13px] text-muted-foreground">
-                  {targetList.name} already has {targetList.patterns.length} patterns. Lists hold up to{' '}
-                  {MAX_PATTERNS_PER_LIST} patterns, so pick fewer or remove some from the list first.
+                  {targetList.name} already has {countLabel(targetList.patterns.length, 'pattern')}. Lists hold up to{' '}
+                  {countLabel(MAX_PATTERNS_PER_LIST, 'pattern')}, so pick fewer or remove some from the list first.
                 </p>
               )}
               {view.name === 'saveError' && (
@@ -306,7 +309,7 @@ export default function PullPatternsModal({ week, onClose }: PullPatternsModalPr
           <div className="space-y-4 py-2">
             <p role="status" className="flex items-start gap-2 text-[17px] font-bold text-ink">
               <CheckIcon className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden="true" />
-              Added {view.added} pattern{view.added !== 1 ? 's' : ''} ({view.addedWords} words) to {view.targetName}
+              Added {countLabel(view.added, 'pattern')} ({countLabel(view.addedWords, 'word')}) to {view.targetName}
             </p>
             {view.skipped > 0 && (
               <p className="text-[15px] text-muted-foreground">

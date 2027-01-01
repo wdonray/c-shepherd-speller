@@ -29,7 +29,7 @@ const GETTING_STARTED_STEPS = [
   },
   {
     title: 'Present and practice',
-    text: 'Project the pattern chart for the class, then run practice mode with the review queue.',
+    text: 'Project the pattern chart for the class, then review missed words together in practice mode.',
   },
 ]
 

@@ -21,7 +21,7 @@ const FAQS = [
   {
     question: 'Can students practice on their own devices?',
     answer:
-      'Practice mode is teacher-led for now. Students answer on the classroom device while you guide the review queue.',
+      'Practice mode is teacher-led for now. Students answer on the classroom device while you review missed words together.',
   },
   {
     question: 'Where is my data stored?',
@@ -57,8 +57,8 @@ export default function HelpDialog({ isOpen, onClose }: HelpDialogProps) {
                 spelling is.
               </li>
               <li>
-                <strong>Present and practice:</strong> project the pattern chart for the class, then run practice mode
-                with the review queue.
+                <strong>Present and practice:</strong> project the pattern chart for the class, then review missed words
+                together in practice mode.
               </li>
             </ol>
           </section>

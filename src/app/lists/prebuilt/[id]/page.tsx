@@ -6,10 +6,11 @@ import PatternChartDisplay from '@/components/PatternChartDisplay'
 import PrebuiltBadge from '@/components/PrebuiltBadge'
 import PrebuiltWeekActions from '@/components/PrebuiltWeekActions'
 import { getPrebuiltWeek, prebuiltGradeLabel, prebuiltWeekToWordList, UFLI_DISCLAIMER } from '@/lib/prebuilt-lists'
+import { countLabel } from '@/lib/plural'
 
 export const metadata: Metadata = {
   title: 'Ready-made spelling list preview | PatternSpell',
-  description: 'Preview a ready-made spelling pattern list. Read-only.',
+  description: 'Preview a ready-made spelling pattern list before you copy it to your lists.',
 }
 
 /**
@@ -36,8 +37,9 @@ export default async function PrebuiltWeekPage({ params }: { params: Promise<{ i
           <PrebuiltBadge />
         </div>
         <p className="text-[15px] text-muted-foreground">
-          {prebuiltGradeLabel(week.grade)}: {week.patterns.length} patterns, {totalWords} words.
-          {week.lessons ? ` UFLI ${week.lessons}.` : ''} This is a read-only preview.
+          {prebuiltGradeLabel(week.grade)}: {countLabel(week.patterns.length, 'pattern')},{' '}
+          {countLabel(totalWords, 'word')}.{week.lessons ? ` UFLI ${week.lessons}.` : ''} This preview is just for
+          looking. Copy it to your lists to edit it.
         </p>
         {week.set === 'ufli' && <p className="text-sm text-muted-foreground">{UFLI_DISCLAIMER}</p>}
       </div>
