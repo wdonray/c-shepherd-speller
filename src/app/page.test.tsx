@@ -79,6 +79,23 @@ describe('Landing page', () => {
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
+  it('states one scope and free statement, with no age gate in marketing copy', () => {
+    mockSession('unauthenticated')
+    const { container } = render(<LandingPage />)
+    expect(screen.getByText(/free for elementary teachers\. sign in with google or email/i)).toBeVisible()
+    expect(screen.getAllByText(/free for elementary teachers/i)).toHaveLength(2)
+    expect(container.textContent).not.toMatch(/18 and older|k-3|toolkit/i)
+  })
+
+  it('promises no board rewriting, with printing as the paper option', () => {
+    mockSession('unauthenticated')
+    render(<LandingPage />)
+    expect(
+      screen.getByText(/no rewriting the same words on the board, and print worksheets when you want paper/i)
+    ).toBeVisible()
+    expect(screen.queryByText(/no printing, no cutting/i)).not.toBeInTheDocument()
+  })
+
   it('uses no em dashes in copy', () => {
     mockSession('unauthenticated')
     const { container } = render(<LandingPage />)

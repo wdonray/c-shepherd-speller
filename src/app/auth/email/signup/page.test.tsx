@@ -195,4 +195,16 @@ describe('EmailSignUpPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('security check')
   })
+
+  it('shows inline errors instead of native bubbles on an empty submit', () => {
+    render(<EmailSignUpPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }))
+
+    expect(screen.getByText('Enter your name.')).toBeInTheDocument()
+    expect(screen.getByText('Enter your email address.')).toBeInTheDocument()
+    expect(screen.getByText('Choose a password.')).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByLabelText(/your name/i))
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

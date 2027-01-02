@@ -193,4 +193,17 @@ describe('EmailSignInPage', () => {
       expect(screen.getByLabelText(/email/i)).toBeDisabled()
     })
   })
+
+  it('shows inline errors instead of native bubbles on an empty submit', async () => {
+    render(<EmailSignInPage />)
+    const email = await screen.findByLabelText(/email/i)
+
+    fireEvent.click(screen.getByRole('button', { name: /^sign in$/i }))
+
+    expect(screen.getByText('Enter your email address.')).toBeInTheDocument()
+    expect(screen.getByText('Enter your password.')).toBeInTheDocument()
+    expect(email).toHaveAttribute('aria-describedby', 'email-error')
+    expect(document.activeElement).toBe(email)
+    expect(signInMock).not.toHaveBeenCalled()
+  })
 })

@@ -93,7 +93,7 @@ describe('SongVideoBrowser', () => {
     await waitForGrid(38)
     fireEvent.change(screen.getByLabelText('Search videos'), { target: { value: 'ck' } })
     fireEvent.change(screen.getByLabelText('Filter by pattern group'), { target: { value: 'Digraphs' } })
-    expect(screen.getByRole('button', { name: 'Play Digraph CK - 4 Minute Phonics' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play Digraph CK' })).toBeInTheDocument()
   })
 
   it('shows the empty state and clears search and filters', async () => {
@@ -112,17 +112,15 @@ describe('SongVideoBrowser', () => {
     render(<SongVideoBrowser />)
     await waitForGrid(37)
     expect(screen.getByText('Showing 37 of 38 videos')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Play Digraph CK - 4 Minute Phonics' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Play Digraph CK' })).not.toBeInTheDocument()
   })
 
   it('hides a video from its card', async () => {
     const { blockVideo } = mockBlockedVideos()
     render(<SongVideoBrowser />)
     await waitForGrid(38)
-    fireEvent.click(screen.getByRole('button', { name: 'Hide Digraph CK - 4 Minute Phonics' }))
-    expect(blockVideo).toHaveBeenCalledWith(
-      expect.objectContaining({ videoId: 'qEgggBAF_nw', title: 'Digraph CK - 4 Minute Phonics' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Digraph CK' }))
+    expect(blockVideo).toHaveBeenCalledWith(expect.objectContaining({ videoId: 'qEgggBAF_nw', title: 'Digraph CK' }))
   })
 
   it('shows no Hide buttons when signed out', () => {
@@ -174,13 +172,13 @@ describe('SongVideoBrowser', () => {
   it('opens the player modal in browse-only mode from a video card', async () => {
     render(<SongVideoBrowser />)
     await waitForGrid(38)
-    fireEvent.click(screen.getByRole('button', { name: 'Play Digraph CK - 4 Minute Phonics' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Play Digraph CK' }))
     const dialogEl = screen.getByRole('dialog', { name: 'Song videos' })
     expect(within(dialogEl).queryByLabelText('Search videos by title or channel')).not.toBeInTheDocument()
-    const frame = screen.getByTitle('Digraph CK - 4 Minute Phonics')
+    const frame = screen.getByTitle('Digraph CK')
     expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/qEgggBAF_nw?rel=0&cc_load_policy=1')
     fireEvent.click(screen.getByRole('button', { name: 'Back to videos' }))
-    expect(screen.queryByTitle('Digraph CK - 4 Minute Phonics')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Digraph CK')).not.toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'Song videos' })).not.toBeInTheDocument()
   })
@@ -198,9 +196,7 @@ describe('SongVideoBrowser', () => {
   })
 
   it('never duplicates a bank video she pasted (issue #458)', async () => {
-    getVideoLibrary.mockResolvedValue([
-      { videoId: 'qEgggBAF_nw', title: 'Digraph CK - 4 Minute Phonics', source: 'custom' },
-    ])
+    getVideoLibrary.mockResolvedValue([{ videoId: 'qEgggBAF_nw', title: 'Digraph CK', source: 'custom' }])
     render(<SongVideoBrowser />)
     await waitForGrid(38)
     expect(screen.getByText('Showing 38 of 38 videos')).toBeInTheDocument()

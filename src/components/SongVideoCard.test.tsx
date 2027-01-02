@@ -33,6 +33,13 @@ describe('SongVideoCard', () => {
     expect(onHide).toHaveBeenCalledWith(entry)
   })
 
+  it('demotes Hide until hover or focus, keeping it visible on touch', () => {
+    render(<SongVideoCard entry={entry} onPlay={vi.fn()} onHide={vi.fn()} />)
+    const hide = screen.getByRole('button', { name: `Hide ${entry.title}` })
+    expect(hide).toHaveClass('opacity-0', 'group-hover:opacity-100', 'focus-visible:opacity-100')
+    expect(hide.className).toContain('[@media(hover:none)]:opacity-100')
+  })
+
   it('omits the channel and patterns lines for a pasted video that has neither (issue #458)', () => {
     render(
       <SongVideoCard

@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
         <div className="mt-8">
           <Section id="who-we-are" title="Who we are">
             <p>
-              PatternSpell (&ldquo;we,&rdquo; &ldquo;us&rdquo;) is a free spelling-list toolkit for K-3 teachers,
+              PatternSpell (&ldquo;we,&rdquo; &ldquo;us&rdquo;) is a free spelling-list tool for elementary teachers,
               operated by Donray Williams. If you have questions about this policy, contact{' '}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}

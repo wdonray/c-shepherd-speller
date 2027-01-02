@@ -72,10 +72,24 @@ describe('PrintPage', () => {
     expect(screen.queryByText('long a')).not.toBeInTheDocument()
     expect(screen.getByText('cake')).toBeInTheDocument()
     expect(screen.queryByText('rain')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(printSpy).toHaveBeenCalledTimes(1)
     })
+  })
+
+  it('shows a screen-only toolbar with Back and Print, hidden in print', async () => {
+    render(<PrintPage listId="l1" />)
+    const back = await screen.findByRole('link', { name: 'Back' })
+    expect(back).toHaveAttribute('href', '/lists/l1')
+    const printButton = screen.getByRole('button', { name: 'Print' })
+    // The toolbar never reaches the printed poster.
+    expect(printButton.closest('.print\\:hidden')).not.toBeNull()
+    expect(back.closest('.print\\:hidden')).not.toBeNull()
+    await waitFor(() => {
+      expect(printSpy).toHaveBeenCalledTimes(1)
+    })
+    fireEvent.click(printButton)
+    expect(printSpy).toHaveBeenCalledTimes(2)
   })
 
   it('shows a not-found state without printing when the list does not exist', async () => {

@@ -102,7 +102,7 @@ export default function SignIn() {
           <PatternMark className="h-[72px] w-[72px] sm:h-[110px] sm:w-[110px]" label="PatternSpell logo" />
           <h1 className="mt-5 text-center text-[26px] font-bold text-ink sm:mt-6">PatternSpell</h1>
           <p className="mt-2 text-center text-[15px] leading-6 text-muted-foreground sm:mt-3">
-            A pattern-based spelling toolkit for K-3 teachers.
+            A pattern-based spelling tool for elementary teachers.
           </p>
           <Button
             variant="secondary"
@@ -142,8 +142,8 @@ export default function SignIn() {
               </Button>
             </>
           )}
-          <p className="mt-6 text-center text-[13px] text-muted-foreground">Free for everyone.</p>
-          <p className="mt-3 text-center text-[12px] text-muted-foreground">
+          <p className="mt-6 text-center text-[13px] text-muted-foreground">Free for elementary teachers.</p>
+          <p className="mt-3 text-center text-[13px] text-muted-foreground">
             By signing in, you agree to our{' '}
             <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
               Terms of Service

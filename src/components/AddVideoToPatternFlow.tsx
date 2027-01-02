@@ -161,7 +161,7 @@ export default function AddVideoToPatternFlow({ video, onBack, onDone }: AddVide
         <FlowBackButton onClick={onBack} />
         <p
           role="alert"
-          className="rounded-2xl border-2 border-coral bg-coral-soft p-4 text-[14px] font-bold text-coral-ink"
+          className="rounded-2xl border-2 border-coral bg-coral-soft p-4 text-[15px] font-bold text-coral-ink"
         >
           {LOAD_ERROR}
         </p>
@@ -179,7 +179,7 @@ export default function AddVideoToPatternFlow({ video, onBack, onDone }: AddVide
         <FlowBackButton onClick={() => setView({ name: 'patterns', list: view.list })} />
         <p
           role="alert"
-          className="rounded-2xl border-2 border-coral bg-coral-soft p-4 text-[14px] font-bold text-coral-ink"
+          className="rounded-2xl border-2 border-coral bg-coral-soft p-4 text-[15px] font-bold text-coral-ink"
         >
           {SAVE_ERROR}
         </p>
@@ -195,7 +195,7 @@ export default function AddVideoToPatternFlow({ video, onBack, onDone }: AddVide
     return (
       <div className="space-y-4">
         <FlowBackButton onClick={() => (view.list ? setView({ name: 'patterns', list: view.list }) : onBack())} />
-        <p className="rounded-2xl border-2 border-line bg-card p-4 text-[14px] text-muted-foreground">{view.message}</p>
+        <p className="rounded-2xl border-2 border-line bg-card p-4 text-[15px] text-muted-foreground">{view.message}</p>
         <Button type="button" onClick={onDone}>
           Done
         </Button>

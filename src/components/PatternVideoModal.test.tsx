@@ -15,14 +15,14 @@ vi.mock('@/lib/report-error', () => ({ reportError }))
 
 const curatedAi: PatternVideo = {
   videoId: 'GdmcWQCbqY8',
-  title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+  title: 'When Two Vowels Go Walking (Vowel Teams)',
   channel: 'Jack Hartmann Kids Music Channel',
   source: 'curated',
 }
 
 const curatedEe: PatternVideo = {
   videoId: 'ZfbWOTCgRE0',
-  title: 'The Vowel Teams Song  | The Long E Sound | Phonics Song',
+  title: 'The Vowel Teams Song: Long E',
   channel: 'Scratch Garden',
   source: 'curated',
 }
@@ -169,7 +169,7 @@ describe('PatternVideoModal (editable)', () => {
       target: { value: 'diphthong' },
     })
     const section = searchSection()
-    expect(section.getByText('The Diphthong Song | Jack Hartmann| How to Sing Diphthongs')).toBeInTheDocument()
+    expect(section.getByText('The Diphthong Song')).toBeInTheDocument()
   })
 
   it('marks attached videos in search results and offers Add for the rest', () => {
@@ -179,7 +179,7 @@ describe('PatternVideoModal (editable)', () => {
     })
     const section = searchSection()
     expect(section.getByText('Attached')).toBeInTheDocument()
-    const addButton = section.getByRole('button', { name: 'Add Silent E | Phonics Song for Kids | Jack Hartmann' })
+    const addButton = section.getByRole('button', { name: 'Add Silent E' })
     fireEvent.click(addButton)
     expect(onChange).toHaveBeenCalledWith([
       curatedAi,
@@ -597,7 +597,7 @@ describe('PatternVideoModal hidden videos (issue #443)', () => {
     const results = searchSection()
     expect(results.queryByText(curatedAi.title)).not.toBeInTheDocument()
     // The bank title carries a double space; Testing Library collapses it.
-    expect(results.getByText('The Vowel Teams Song | The Long E Sound | Phonics Song')).toBeInTheDocument()
+    expect(results.getByText('The Vowel Teams Song: Long E')).toBeInTheDocument()
   })
 
   it('hides a suggested video without detaching anything', () => {

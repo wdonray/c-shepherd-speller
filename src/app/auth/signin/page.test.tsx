@@ -39,9 +39,9 @@ describe('SignIn page', () => {
   it('renders the sign-in card with a Google button', async () => {
     render(<SignIn />)
     expect(screen.getByRole('heading', { name: 'PatternSpell' })).toBeInTheDocument()
-    expect(screen.getByText('A pattern-based spelling toolkit for K-3 teachers.')).toBeInTheDocument()
+    expect(screen.getByText('A pattern-based spelling tool for elementary teachers.')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /sign in with google/i })).toBeInTheDocument()
-    expect(screen.getByText('Free for everyone.')).toBeInTheDocument()
+    expect(screen.getByText('Free for elementary teachers.')).toBeInTheDocument()
   })
 
   it('never locks body scroll or tags the body while mounted', () => {

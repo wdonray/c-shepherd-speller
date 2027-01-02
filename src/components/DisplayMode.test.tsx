@@ -180,7 +180,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -195,7 +195,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -209,7 +209,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -226,7 +226,7 @@ describe('DisplayMode', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Exit sort' }))
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -308,7 +308,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -323,7 +323,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -343,8 +343,9 @@ describe('DisplayMode', () => {
     await waitFor(() => {
       expect(screen.getByText('Magic e.')).toBeInTheDocument()
     })
-    // Issue #411: the filled slot and the empty slot both show the label.
-    expect(screen.getAllByText('The rule:')).toHaveLength(2)
+    // Design audit finding 8: only the filled slot shows a label; the
+    // empty column carries no rule box.
+    expect(screen.getAllByText('The rule:')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
   })
@@ -701,7 +702,7 @@ describe('DisplayMode', () => {
     await waitFor(() => {
       expect(screen.getByRole('region', { name: 'Presenting tips' })).toBeInTheDocument()
     })
-    expect(screen.getByText(/Press the fullscreen button for the biggest chart/)).toBeInTheDocument()
+    expect(screen.getByText(/Go fullscreen for the biggest chart/)).toBeInTheDocument()
   })
 
   it('shows the "Why this chart?" button next to the list name', async () => {
@@ -716,7 +717,7 @@ describe('DisplayMode', () => {
     expect(screen.getByRole('dialog', { name: 'Why this chart?' })).toBeInTheDocument()
   })
 
-  it('truncates a long list name so it cannot push the header controls off (issue #312)', async () => {
+  it('shows a long list name once, as the chart title, not in the toolbar', async () => {
     mockListParam('l1')
     getListWithClassroom.mockResolvedValue({
       list: { ...list, name: 'A very long list name that would crowd every control' },
@@ -729,8 +730,9 @@ describe('DisplayMode', () => {
         screen.getByRole('heading', { name: 'A very long list name that would crowd every control' })
       ).toBeInTheDocument()
     })
-    const heading = screen.getByRole('heading', { name: 'A very long list name that would crowd every control' })
-    expect(heading).toHaveClass('min-w-0', 'flex-1', 'truncate')
+    expect(
+      screen.getAllByRole('heading', { name: 'A very long list name that would crowd every control' })
+    ).toHaveLength(1)
   })
 
   it('shows the mobile chart options menu trigger in the chart header (issue #312)', async () => {
@@ -826,7 +828,7 @@ describe('DisplayMode', () => {
     // chart stays on screen.
     expect(screen.queryByRole('link', { name: 'Present a list' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Exit full screen' })).not.toBeInTheDocument()
-    expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     // Leaving full screen brings the header back.
     act(() => {
       Object.defineProperty(document, 'fullscreenElement', { configurable: true, writable: true, value: null })
@@ -844,7 +846,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     act(() => {
       Object.defineProperty(document, 'fullscreenElement', {
@@ -1164,8 +1166,8 @@ describe('DisplayMode present-chart rule editing (issue #372)', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      // Issue #411: the filled slot and the empty slot both show the label.
-      expect(screen.getAllByText('The rule:')).toHaveLength(2)
+      // Design audit finding 8: only the filled slot shows a label.
+      expect(screen.getAllByText('The rule:')).toHaveLength(1)
     })
     fireEvent.click(screen.getByRole('button', { name: 'Edit rule for a_e' }))
     fireEvent.change(screen.getByLabelText(KIDS_WORDS_LABEL), { target: { value: 'New unscoped rule.' } })
@@ -1199,8 +1201,8 @@ describe('DisplayMode present-chart rule editing (issue #372)', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      // Issue #411: the filled slot and the empty slot both show the label.
-      expect(screen.getAllByText('The rule:')).toHaveLength(2)
+      // Design audit finding 8: only the filled slot shows a label.
+      expect(screen.getAllByText('The rule:')).toHaveLength(1)
     })
     fireEvent.click(screen.getByRole('button', { name: 'Edit rule for a_e' }))
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
@@ -1213,9 +1215,10 @@ describe('DisplayMode present-chart rule editing (issue #372)', () => {
         })
       )
     })
-    // The rule text is gone, but the empty slots still show the label (issue #411).
+    // The rule text is gone, and with no rule anywhere the chart shows no
+    // empty rule box at all (design audit finding 8).
     expect(screen.queryByText('Magic e.')).not.toBeInTheDocument()
-    expect(screen.getAllByText('The rule:')).toHaveLength(2)
+    expect(screen.queryByText('The rule:')).not.toBeInTheDocument()
   })
 })
 
@@ -1265,8 +1268,9 @@ describe('DisplayMode present-chart rule editing without cached class rules (iss
       expect(screen.getByText('No class')).toBeInTheDocument()
     })
     // The chart falls back to the unscoped rule, still editable.
-    // Issue #411: the filled slot and the empty slot both show the label.
-    expect(screen.getAllByText('The rule:')).toHaveLength(2)
+    // Design audit finding 8: only the filled slot shows a label; the
+    // empty column carries no rule box.
+    expect(screen.getAllByText('The rule:')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Edit rule for a_e' }))
     expect(screen.getByLabelText(KIDS_WORDS_LABEL)).toHaveValue('Magic e.')
     fireEvent.change(screen.getByLabelText(KIDS_WORDS_LABEL), { target: { value: 'Edited rule.' } })
@@ -1291,8 +1295,8 @@ describe('DisplayMode present-chart rule editing without cached class rules (iss
     render(<DisplayMode />)
 
     await waitFor(() => {
-      // Issue #411: the filled slot and the empty slot both show the label.
-      expect(screen.getAllByText('The rule:')).toHaveLength(2)
+      // Design audit finding 8: only the filled slot shows a label.
+      expect(screen.getAllByText('The rule:')).toHaveLength(1)
     })
     fireEvent.click(screen.getByRole('button', { name: 'Edit rule for a_e' }))
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
@@ -1307,7 +1311,7 @@ describe('DisplayMode present-chart rule editing without cached class rules (iss
       )
     })
     // The unscoped fallback remains; only the (absent) class rule was cleared.
-    expect(screen.getAllByText('The rule:')).toHaveLength(2)
+    expect(screen.getAllByText('The rule:')).toHaveLength(1)
     expect(screen.getByText('Magic e.')).toBeInTheDocument()
   })
 
@@ -1346,7 +1350,7 @@ describe('DisplayMode present-chart rule editing without cached class rules (iss
 describe('DisplayMode song videos (issue #401)', () => {
   const video = {
     videoId: 'GdmcWQCbqY8',
-    title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+    title: 'When Two Vowels Go Walking (Vowel Teams)',
     channel: 'Jack Hartmann Kids Music Channel',
     source: 'curated' as const,
   }

@@ -203,6 +203,7 @@ export default function PrebuiltLibrarySection() {
                 href={`/lists/prebuilt/${week.id}`}
                 primaryLabel="Preview"
                 showPresent={false}
+                showWords
                 badge={<PrebuiltBadge />}
               />
             )

@@ -31,8 +31,9 @@ accessibility defect, fixed in PR #594.
 (15 minutes), and on manual dispatch (15 minutes), authenticated from
 `/home` against a production build with DynamoDB Local. On failure it
 uploads the Bombadil trace and server log as an artifact; inspect a trace
-locally with `npx bombadil browser inspect <trace.bin>`. The job is not a
-required check.
+locally with `npx bombadil browser inspect <trace.bin>`. The job is a
+required check on `main` (Donray made it one on Jan 1, 2027): a
+property violation blocks the merge like any other required check.
 
 ## Running locally
 

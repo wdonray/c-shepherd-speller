@@ -5,6 +5,7 @@ import { MicIcon, MicOffIcon, PlayIcon, PauseIcon, SquareIcon, RotateCcwIcon } f
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { countLabel } from '@/lib/plural'
 import {
   deleteRecording,
   getRecording,
@@ -715,7 +716,8 @@ export default function VoiceRecorderModal({
         </div>
         {warned && phase === 'recording' && (
           <p role="alert" className="text-sm font-semibold text-amber-700">
-            {secondsLeft} seconds left. The recording stops automatically at {maxSeconds} seconds.
+            {countLabel(secondsLeft, 'second')} left. The recording stops automatically at{' '}
+            {countLabel(maxSeconds, 'second')}.
           </p>
         )}
         {notice && (
@@ -799,7 +801,7 @@ export default function VoiceRecorderModal({
         {phase === 'ready' && (
           <div className="space-y-4 py-2">
             <p className="text-center text-sm text-muted-foreground">
-              Nothing records until you press the button. Recordings can be up to {maxSeconds} seconds.
+              Nothing records until you press the button. Recordings can be up to {countLabel(maxSeconds, 'second')}.
             </p>
             <Button onClick={handleRecord} className="w-full" size="lg">
               <MicIcon className="size-5" aria-hidden="true" />

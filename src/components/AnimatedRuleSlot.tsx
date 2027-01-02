@@ -19,8 +19,9 @@ interface AnimatedRuleSlotProps {
 }
 
 /**
- * Smoothly animates the rule slot (rule card or "No rule yet" placeholder)
- * in and out when the rules eye-toggle flips (issue #374).
+ * Smoothly animates the rule slot (rule card, or the invisible reserved
+ * slot an empty column keeps beside a filled one) in and out when the
+ * rules eye-toggle flips (issue #374).
  *
  * The wrapper is a single grid row transitioning between 0fr and 1fr with
  * an opacity fade; the inner content is clipped by overflow-hidden. Pure

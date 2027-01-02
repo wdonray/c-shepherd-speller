@@ -361,7 +361,9 @@ function DisplayModeInner() {
                 the ambiguous "Lists" label, so the teacher always knows the
                 click returns to the list picker. */}
             <BackBreadcrumb href="/display" label="Present a list" />
-            <h1 className="min-w-0 flex-1 truncate text-xl font-bold text-ink">{list.name}</h1>
+            {/* No toolbar title: the chart title below is the only title
+                (and the page h1), so the name never prints twice. */}
+            <div className="min-w-0 flex-1" aria-hidden="true" />
             {isPrebuilt && <PrebuiltBadge />}
             {/* The list's classroom, clearly shown (issue #263): this is what
                 the old sort-entry picker communicated, now visible up front. */}
@@ -378,8 +380,12 @@ function DisplayModeInner() {
               <WhyChartPopover />
             </div>
             <div className="hidden shrink-0 items-center gap-2 sm:flex">
-              <RulesVisibilityToggle showRules={showRules} onToggle={() => setShowRules((v) => !v)} />
-              <WordUnderlineToggle showUnderlines={showUnderlines} onToggle={() => setShowUnderlines((v) => !v)} />
+              <RulesVisibilityToggle showRules={showRules} onToggle={() => setShowRules((v) => !v)} showLabel />
+              <WordUnderlineToggle
+                showUnderlines={showUnderlines}
+                onToggle={() => setShowUnderlines((v) => !v)}
+                showLabel
+              />
               {/* No print route exists for prebuilt weeks (issue #463). */}
               {!isPrebuilt && (
                 <Button variant="secondary" size="sm" asChild>
@@ -411,7 +417,7 @@ function DisplayModeInner() {
           </div>
         </div>
       )}
-      <main className="flex-1 px-4 py-6 sm:px-8">
+      <div className="flex-1 px-4 py-6 sm:px-8">
         {!sortMode && <PresentingTipsBar />}
         {toggleError && (
           <div
@@ -448,11 +454,12 @@ function DisplayModeInner() {
             }
             onSaveVideos={isPrebuilt ? undefined : (patternId, videos) => handleSaveVideos(patternId, videos, list)}
             className={className}
+            titleHeading
             showRules={showRules}
             showUnderlines={showUnderlines}
           />
         )}
-      </main>
+      </div>
     </div>
   )
 }

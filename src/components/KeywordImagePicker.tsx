@@ -279,7 +279,7 @@ export default function KeywordImagePicker({
         </div>
         {KEYWORD_EMOJI_GROUPS.map((group) => (
           <div key={group.label} role="group" aria-label={group.label} className="mb-3">
-            <p className="mb-1 text-[11px] font-bold tracking-wide text-muted-foreground uppercase">{group.label}</p>
+            <p className="mb-1 text-[13px] font-bold tracking-wide text-muted-foreground uppercase">{group.label}</p>
             <div className="grid grid-cols-5 gap-1">
               {group.choices.map((choice) => {
                 const selected = choice.emoji === emoji

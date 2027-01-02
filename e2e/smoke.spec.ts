@@ -9,7 +9,7 @@ test.describe('unauthenticated smoke', () => {
     const response = await page.goto('/auth/signin')
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading', { name: 'PatternSpell' })).toBeVisible()
-    await expect(page.getByText('A pattern-based spelling toolkit for K-3 teachers.')).toBeVisible()
+    await expect(page.getByText('A pattern-based spelling tool for elementary teachers.')).toBeVisible()
     await expect(page.getByRole('button', { name: /sign in with google/i })).toBeVisible()
   })
 

@@ -69,7 +69,7 @@ function PracticeInner() {
             <div className="mt-2 h-[75px] w-72 max-w-full animate-pulse rounded-xl bg-line/60 sm:mt-3 sm:h-10" />
             <div className="mt-1 h-24 animate-pulse rounded-lg bg-line/40 sm:h-12" />
           </div>
-          {/* List cards: match WordListCard structure (href cards have an empty action row) */}
+          {/* List cards: match WordListCard structure (href cards have no action row) */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
             {[0, 1, 2].map((i) => (
               <div key={i} className="overflow-hidden rounded-[20px] border-2 border-line bg-card">
@@ -77,7 +77,6 @@ function PracticeInner() {
                 <div className="flex flex-col gap-3 p-6">
                   <div className="h-7 w-3/4 animate-pulse rounded-lg bg-line/60" />
                   <div className="h-5 w-1/2 animate-pulse rounded-lg bg-line/40" />
-                  <div className="pt-2" />
                 </div>
               </div>
             ))}
@@ -114,7 +113,7 @@ function PracticeInner() {
             <h1 className="mt-2 text-[30px] leading-tight font-bold">Choose a list to practice</h1>
             <p className="mt-1 text-[15px] text-muted-foreground">
               Pick a spelling list, listen to each word, and type the spelling. Practice is teacher-led: students answer
-              on the classroom device while you guide the review queue.
+              on the classroom device while you review missed words together.
             </p>
           </div>
           {allLists.length === 0 ? (

@@ -46,7 +46,10 @@ describe('SiteChrome', () => {
 
     const slot = screen.getByTestId('site-header').parentElement
     expect(slot?.className).toContain('min-h-[74px]')
-    expect(container.firstChild).toBe(slot)
+    // The skip link is first (it is sr-only until focused, so it reserves
+    // no layout space); the header slot follows it.
+    expect(container.firstChild).toBe(screen.getByRole('link', { name: 'Skip to content' }))
+    expect(container.children[1]).toBe(slot)
   })
 
   it('renders a chrome-free main on the landing page (it has its own header)', () => {
@@ -60,6 +63,19 @@ describe('SiteChrome', () => {
     expect(screen.queryByTestId('site-header')).not.toBeInTheDocument()
     expect(screen.queryByTestId('site-footer')).not.toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('landing content')
+  })
+
+  it('renders a chrome-free main on public SEO word-list pages (they carry the landing header)', () => {
+    usePathnameMock.mockReturnValue('/word-lists/ufli-lesson-84-ai-ay')
+    render(
+      <SiteChrome>
+        <p>word list content</p>
+      </SiteChrome>
+    )
+
+    expect(screen.queryByTestId('site-header')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('site-footer')).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent('word list content')
   })
 
   it('keeps the header on the /display list picker: present mode starts at list selection', () => {
@@ -121,4 +137,25 @@ describe('SiteChrome', () => {
     expect(screen.getByTestId('site-footer').parentElement?.className).toContain('print:hidden')
     expect(screen.getByRole('main')).toHaveTextContent('gap content')
   })
+
+  it.each(['/home', '/', '/word-lists/ufli-lesson-84-ai-ay', '/auth/signin', '/lists/l1/print', '/display'])(
+    'renders a skip-to-content link targeting the main landmark on %s',
+    (pathname) => {
+      usePathnameMock.mockReturnValue(pathname)
+      render(
+        <SiteChrome>
+          <p>page content</p>
+        </SiteChrome>
+      )
+
+      const skipLink = screen.getByRole('link', { name: 'Skip to content' })
+      expect(skipLink).toHaveAttribute('href', '#main-content')
+      expect(skipLink.className).toContain('sr-only')
+      expect(skipLink.className).toContain('focus:not-sr-only')
+      expect(skipLink.className).toContain('print:hidden')
+      const main = screen.getByRole('main')
+      expect(main).toHaveAttribute('id', 'main-content')
+      expect(main).toHaveAttribute('tabindex', '-1')
+    }
+  )
 })

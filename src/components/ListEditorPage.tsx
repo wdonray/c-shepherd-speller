@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import BackBreadcrumb from '@/components/BackBreadcrumb'
-import { CheckCircle2Icon, PrinterIcon } from 'lucide-react'
+import { CheckCircle2Icon, PresentationIcon, PrinterIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -63,18 +63,17 @@ type SaveStatus = 'idle' | 'saving' | 'saved'
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error'
 
 /**
- * Floating save-status box, pinned to the bottom-right corner of the
- * viewport (issue #376). It is `position: fixed`, so it is out of the page
- * flow and can never shift layout when it appears, changes, or disappears.
- * Informational only: `pointer-events-none` keeps it from covering real
- * controls, and z-40 sits above page content but below dialogs (z-50) and
- * the error toaster (z-100).
+ * Persistent save-status line under the list title (design audit finding
+ * 9, replacing the floating bottom-right pill from issue #376). The row
+ * reserves its height, so the status text changing never shifts the form
+ * below it.
  *
- * The live region itself stays mounted from page load, and the pill is
- * always rendered with a status for every state (idle, saving, unsaved,
- * saved; issue #409), so the teacher always has confidence in the state of
- * the form. Mounting the region and its first message in the same render
- * risks screen readers missing the announcement.
+ * The live region itself stays mounted from page load, and a status is
+ * always rendered for every state (saving, unsaved, saved), so the teacher
+ * always has confidence in the state of the form. Idle and clean reads
+ * "Saved": the list on screen matches what is stored. Mounting the region
+ * and its first message in the same render risks screen readers missing
+ * the announcement.
  */
 function SaveIndicator({
   status,
@@ -86,16 +85,13 @@ function SaveIndicator({
   unsavedPatternCount: number
 }) {
   return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40"
-    >
-      <SaveStatusPill status={status} isDirty={isDirty} unsavedPatternCount={unsavedPatternCount} />
+    <div aria-live="polite" className="mt-1 flex min-h-6 items-center">
+      <SaveStatusText status={status} isDirty={isDirty} unsavedPatternCount={unsavedPatternCount} />
     </div>
   )
 }
 
-function SaveStatusPill({
+function SaveStatusText({
   status,
   isDirty,
   unsavedPatternCount,
@@ -104,11 +100,10 @@ function SaveStatusPill({
   isDirty: boolean
   unsavedPatternCount: number
 }) {
-  const pillClassName =
-    'flex items-center gap-1.5 rounded-2xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-muted-foreground shadow-lg'
+  const textClassName = 'flex items-center gap-1.5 text-sm font-semibold text-muted-foreground'
   if (status === 'saving') {
     return (
-      <p className={pillClassName}>
+      <p className={textClassName}>
         <span aria-hidden="true" className="size-2 shrink-0 animate-pulse rounded-full bg-sky" />
         Saving...
       </p>
@@ -116,7 +111,7 @@ function SaveStatusPill({
   }
   if (isDirty) {
     return (
-      <p className={pillClassName}>
+      <p className={textClassName}>
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-amber-500" />
         {unsavedPatternCount > 0
           ? `Unsaved changes (${unsavedPatternCount} ${unsavedPatternCount === 1 ? 'pattern' : 'patterns'})`
@@ -124,20 +119,10 @@ function SaveStatusPill({
       </p>
     )
   }
-  if (status === 'saved') {
-    return (
-      <p className={pillClassName}>
-        <CheckCircle2Icon className="size-4 text-leaf-ink" aria-hidden="true" />
-        Saved
-      </p>
-    )
-  }
-  // Idle and clean (issue #409): the card is always present, so it gets a
-  // status for every state, including "nothing changed".
   return (
-    <p className={pillClassName}>
-      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-muted-foreground" />
-      Nothing to save
+    <p className={textClassName}>
+      <CheckCircle2Icon className="size-4 text-leaf-ink" aria-hidden="true" />
+      Saved
     </p>
   )
 }
@@ -420,8 +405,7 @@ export default function ListEditorPage({ listId }: { listId: string }) {
       })
       setSaveFailed(false)
       // Once a save succeeds, the status sits on "Saved" until the next
-      // save starts ("Saving...") or unsaved changes appear (issue #417);
-      // the "Nothing to save" status belongs to first load only.
+      // save starts ("Saving...") or unsaved changes appear (issue #417).
       setSaveStatus('saved')
     } catch (error) {
       reportError(error, { location: 'ListEditorPage.doSave' })
@@ -781,18 +765,29 @@ export default function ListEditorPage({ listId }: { listId: string }) {
       onBlurCapture={handleFieldBlur}
       className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6"
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <BackBreadcrumb href="/lists" label="My spelling lists" />
-        <Button asChild variant="secondary" className="shrink-0">
-          <Link href={`/lists/${list.id}/worksheets`}>
-            <PrinterIcon className="size-4" aria-hidden="true" />
-            Worksheets
-          </Link>
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {/* Design audit finding 9: Present sits beside Worksheets, so the
+              teacher can go straight from editing to the chart. */}
+          <Button asChild className="shrink-0">
+            <Link href={`/display?list=${encodeURIComponent(list.id)}`}>
+              <PresentationIcon className="size-4" aria-hidden="true" />
+              Present
+            </Link>
+          </Button>
+          <Button asChild variant="secondary" className="shrink-0">
+            <Link href={`/lists/${list.id}/worksheets`}>
+              <PrinterIcon className="size-4" aria-hidden="true" />
+              Worksheets
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div>
         <h1 className="text-[32px] leading-tight font-bold">{list.name || 'Untitled list'}</h1>
+        <SaveIndicator status={saveStatus} isDirty={isDirty} unsavedPatternCount={localOnlyCount} />
         {list.gradeLevel && <p className="mt-1 text-sm font-bold text-sky-ink">Grade {list.gradeLevel}</p>}
       </div>
 
@@ -807,7 +802,7 @@ export default function ListEditorPage({ listId }: { listId: string }) {
           />
         </div>
         <div className="w-44 space-y-1.5">
-          <Label htmlFor="list-grade">Grade level</Label>
+          <Label htmlFor="list-grade">Grade level (optional)</Label>
           <Input
             id="list-grade"
             value={list.gradeLevel ?? ''}
@@ -842,8 +837,8 @@ export default function ListEditorPage({ listId }: { listId: string }) {
         <div className="space-y-2">
           <h2 className="text-[22px] font-bold">Spelling patterns ({list.patterns.length})</h2>
           <p className="text-sm text-muted-foreground">
-            One column per spelling pattern, so the pattern jumps out at a glance. Wider columns are the more common
-            spellings, which tells students which spelling to try first.
+            One column per spelling pattern, so the pattern jumps out at a glance. The present chart puts the most
+            common spelling first, which tells students which spelling to try first.
           </p>
         </div>
         <Button onClick={addPattern} className="shrink-0">
@@ -944,8 +939,6 @@ export default function ListEditorPage({ listId }: { listId: string }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <SaveIndicator status={saveStatus} isDirty={isDirty} unsavedPatternCount={localOnlyCount} />
     </div>
   )
 }

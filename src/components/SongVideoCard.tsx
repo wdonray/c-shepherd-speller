@@ -16,14 +16,16 @@ interface SongVideoCardProps {
 /**
  * One song-video card (issue #439): thumbnail, title, channel, and covered
  * patterns; the whole card plays the video, with an overlay Hide action
- * for signed-in teachers. Shared by the home spotlight and the /videos
+ * for signed-in teachers. Hide is demoted (design audit finding 16): it
+ * reveals on card hover or keyboard focus, and stays visible on touch
+ * devices where there is no hover to discover it with. Shared by the home spotlight and the /videos
  * browse page so both surfaces stay identical. The teacher's own pasted
  * videos (issue #458) carry no pattern tags and sometimes no channel, so
  * those lines are omitted for them rather than faked.
  */
 export default function SongVideoCard({ entry, onPlay, onHide }: SongVideoCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-[20px] border-2 border-line bg-card outline-none transition hover:border-sky-deep focus-within:border-sky-deep focus-within:ring-[3px] focus-within:ring-ring/60">
+    <div className="group relative overflow-hidden rounded-[20px] border-2 border-line bg-card outline-none transition hover:border-sky-deep focus-within:border-sky-deep focus-within:ring-[3px] focus-within:ring-ring/60">
       <button
         type="button"
         onClick={() => onPlay(entry)}
@@ -51,7 +53,7 @@ export default function SongVideoCard({ entry, onPlay, onHide }: SongVideoCardPr
           onClick={() => onHide(entry)}
           aria-label={`Hide ${entry.title}`}
           title={`Hide ${entry.title}`}
-          className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-[13px] font-bold text-white outline-none transition hover:bg-black/75 focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-[13px] font-bold text-white opacity-0 outline-none transition pointer-events-none group-hover:pointer-events-auto group-hover:opacity-100 hover:bg-black/75 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/60 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
         >
           <EyeOffIcon className="size-4" aria-hidden="true" />
           Hide

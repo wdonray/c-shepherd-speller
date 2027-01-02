@@ -87,7 +87,7 @@ export default function ListSortMenu({ sort, onSortChange, iconOnly = false }: L
                 onClick={() => choose(option.value)}
                 aria-pressed={sort === option.value}
                 className={cn(
-                  'flex min-h-[52px] items-center justify-between rounded-2xl border-2 px-4 py-3 text-left text-[16px] font-bold outline-none',
+                  'flex min-h-[52px] items-center justify-between rounded-2xl border-2 px-4 py-3 text-left text-[17px] font-bold outline-none',
                   'focus-visible:ring-[3px] focus-visible:ring-ring/60',
                   sort === option.value
                     ? 'border-ink bg-ink text-background'

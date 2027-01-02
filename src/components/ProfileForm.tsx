@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react'
 import { getUserByEmail, invalidateUserCache, User } from '@/lib/spelling-api'
 import { Label } from '@/components/ui/label'
 import { Camera, CheckCircle } from 'lucide-react'
-import { Badge } from './ui/badge'
 import { UpdateUserBody } from '@/types/User'
 import { processProfileImage } from '@/lib/profile-image'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
@@ -312,12 +311,9 @@ export default function ProfileForm() {
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              {/* Reserve the Optional badge row height so the inputs stay aligned on desktop. */}
-              <div className="flex min-h-7 items-center">
-                <Label htmlFor="name" className="text-sm font-medium">
-                  Full name
-                </Label>
-              </div>
+              <Label htmlFor="name" className="text-sm font-medium">
+                Full name
+              </Label>
               <Input
                 id="name"
                 type="text"
@@ -329,14 +325,9 @@ export default function ProfileForm() {
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="preferredName" className="text-sm font-medium">
-                  Preferred name
-                </Label>
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  Optional
-                </Badge>
-              </div>
+              <Label htmlFor="preferredName" className="text-sm font-medium">
+                Preferred name (optional)
+              </Label>
               <Input
                 id="preferredName"
                 type="text"
@@ -366,14 +357,9 @@ export default function ProfileForm() {
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="gradeLevel" className="text-sm font-medium">
-                  Grade level
-                </Label>
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  Optional
-                </Badge>
-              </div>
+              <Label htmlFor="gradeLevel" className="text-sm font-medium">
+                Grade level (optional)
+              </Label>
               <Input
                 id="gradeLevel"
                 type="text"
@@ -385,14 +371,9 @@ export default function ProfileForm() {
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="subject" className="text-sm font-medium">
-                  Subject or area
-                </Label>
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  Optional
-                </Badge>
-              </div>
+              <Label htmlFor="subject" className="text-sm font-medium">
+                Subject or area (optional)
+              </Label>
               <Input
                 id="subject"
                 type="text"
@@ -406,14 +387,9 @@ export default function ProfileForm() {
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="schoolName" className="text-sm font-medium">
-                  School name
-                </Label>
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  Optional
-                </Badge>
-              </div>
+              <Label htmlFor="schoolName" className="text-sm font-medium">
+                School name (optional)
+              </Label>
               <Input
                 id="schoolName"
                 type="text"
@@ -425,14 +401,9 @@ export default function ProfileForm() {
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="classroomSize" className="text-sm font-medium">
-                  Typical class size
-                </Label>
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  Optional
-                </Badge>
-              </div>
+              <Label htmlFor="classroomSize" className="text-sm font-medium">
+                Typical class size (optional)
+              </Label>
               <Input
                 id="classroomSize"
                 type="number"

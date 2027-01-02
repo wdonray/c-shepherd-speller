@@ -12,7 +12,7 @@ import { dismissPresentingTips, isPresentingTipsDismissed } from '@/lib/presenti
  */
 export const PRESENTING_TIPS_LEAD = 'Presenting tips:'
 export const PRESENTING_TIPS_BODY =
-  'Press the fullscreen button for the biggest chart. Lock a pattern to hide it until you are ready to reveal it. Sort words turns the chart into a hands-on sorting activity. Print chart makes a handout of the same layout.'
+  'Go fullscreen for the biggest chart. Lock a pattern to reveal it when you are ready.'
 
 /**
  * One-time presenting guidance at the top of the present chart view.

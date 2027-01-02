@@ -4,9 +4,9 @@ import { ensureE2EUser, sessionCookie } from './helpers/auth'
 
 /**
  * Hidden videos (issue #443). A teacher can hide a video they do not want
- * suggested: it disappears from the home browse section, the pattern video
- * suggestions, and search results, and can be unhidden from the profile
- * settings list.
+ * suggested: it disappears from the home spotlight, the videos page, the
+ * pattern video suggestions, and search results, and can be unhidden from
+ * the profile settings list.
  */
 test.describe('hidden videos', () => {
   test.beforeEach(async ({ context }) => {
@@ -15,13 +15,17 @@ test.describe('hidden videos', () => {
   })
 
   test('hide from a browse card, then unhide from profile settings', async ({ page }) => {
-    const cardTitle = 'Digraph CK - 4 Minute Phonics'
+    // Cleaned display title (design audit finding 16); the verbatim
+    // YouTube title stays in the bank data only.
+    const cardTitle = 'Digraph CK'
 
     await page.goto('/videos')
     await expect(page.getByRole('heading', { name: 'Song videos' })).toBeVisible()
     await expect(page.getByRole('button', { name: `Play ${cardTitle}` })).toBeVisible()
 
-    // Hide it from the card.
+    // Hide it from the card. Hide is demoted to a hover reveal on the
+    // card (design audit finding 16), so hover the card first.
+    await page.getByRole('button', { name: `Play ${cardTitle}` }).hover()
     await page.getByRole('button', { name: `Hide ${cardTitle}` }).click()
     await expect(page.getByRole('button', { name: `Play ${cardTitle}` })).not.toBeVisible()
 
@@ -69,11 +73,14 @@ test.describe('hidden videos', () => {
     const { list } = await response.json()
 
     await page.goto(`/lists/${list.id as string}`)
+    // Song videos live behind the pattern card's More details disclosure
+    // (design audit finding 9).
+    await page.getByRole('button', { name: 'More details for pattern ai' }).click()
     await page.getByRole('button', { name: 'Manage song videos for pattern ai' }).click()
     const dialog = page.getByRole('dialog', { name: 'Song videos for pattern ai' })
     await expect(dialog).toBeVisible()
 
-    const suggestionTitle = 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song'
+    const suggestionTitle = 'When Two Vowels Go Walking (Vowel Teams)'
     const suggestions = dialog.getByRole('region', { name: 'Suggestions' })
     await expect(suggestions.getByText(suggestionTitle)).toBeVisible()
 

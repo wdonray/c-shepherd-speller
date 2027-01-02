@@ -44,11 +44,11 @@ describe('AnalyticsPage', () => {
     mockEvents()
   })
 
-  it('shows the not-configured state when analytics is unavailable', async () => {
+  it('shows a plain not-available message when usage numbers are unavailable', async () => {
     getAnalyticsSummaryMock.mockResolvedValue(null)
     getEventCountMock.mockResolvedValue(null)
     render(await AnalyticsPage())
-    expect(screen.getByText(/isn't configured on this build yet/i)).toBeInTheDocument()
+    expect(screen.getByText('Usage numbers are not available right now. Check back soon.')).toBeInTheDocument()
   })
 
   it('renders the four stat cards', async () => {

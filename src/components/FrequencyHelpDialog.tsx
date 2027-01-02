@@ -39,7 +39,7 @@ export default function FrequencyHelpDialog({ isOpen, onClose, accentFill }: Fre
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-ink">About frequency</DialogTitle>
         </DialogHeader>
-        <p className="text-[14px] text-muted-foreground">
+        <p className="text-[15px] text-muted-foreground">
           How often this spelling shows up for the sound. Common spellings get the widest column on the chart.
         </p>
         <div className="space-y-4">

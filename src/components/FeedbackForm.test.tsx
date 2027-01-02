@@ -261,6 +261,36 @@ describe('FeedbackForm', () => {
     expect((init.body as FormData).get('attachment')).toBeNull()
   })
 
+  it('opens the file picker from the styled upload button and shows the filename', () => {
+    render(<FeedbackForm />)
+    const input = screen.getByLabelText('Screenshot (optional)') as HTMLInputElement
+    const clickSpy = vi.spyOn(input, 'click')
+    expect(screen.getByText('No file chosen')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Choose screenshot' }))
+    expect(clickSpy).toHaveBeenCalledTimes(1)
+
+    const png = new File(['fake-png-bytes'], 'shot.png', { type: 'image/png' })
+    fireEvent.change(input, { target: { files: [png] } })
+
+    expect(screen.getByText('shot.png')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change screenshot' })).toBeInTheDocument()
+  })
+
+  it('removes the chosen screenshot from the upload row', () => {
+    render(<FeedbackForm />)
+    const input = screen.getByLabelText('Screenshot (optional)') as HTMLInputElement
+    const png = new File(['fake-png-bytes'], 'shot.png', { type: 'image/png' })
+    fireEvent.change(input, { target: { files: [png] } })
+    expect(screen.getByText('shot.png')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+
+    expect(screen.getByText('No file chosen')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Choose screenshot' })).toBeInTheDocument()
+    expect(input.value).toBe('')
+  })
+
   it('resets to a blank form from the success state', async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200 })
     render(<FeedbackForm />)

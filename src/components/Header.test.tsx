@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useTheme } from 'next-themes'
+import { usePathname } from 'next/navigation'
 import { Header } from './Header'
 import { ErrorToaster } from './error-toaster'
 import { LISTS_CHANGED_EVENT } from '@/lib/lists-api'
@@ -10,6 +11,7 @@ import { processProfileImage } from '@/lib/profile-image'
 vi.mock('next-auth/react', () => ({ useSession: vi.fn(), signOut: vi.fn() }))
 vi.mock('@/lib/profile-image', () => ({ processProfileImage: vi.fn() }))
 vi.mock('next-themes', () => ({ useTheme: vi.fn() }))
+vi.mock('next/navigation', () => ({ usePathname: vi.fn() }))
 vi.mock('next/link', () => ({
   default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -43,6 +45,7 @@ const getUserByEmailMock = vi.mocked(getUserByEmail)
 const useSessionMock = vi.mocked(useSession)
 const signOutMock = vi.mocked(signOut)
 const useThemeMock = vi.mocked(useTheme)
+const usePathnameMock = vi.mocked(usePathname)
 
 function mockSignedIn(theme = 'light', name: string | null = 'Donray Williams') {
   useSessionMock.mockReturnValue({
@@ -62,6 +65,8 @@ describe('Header', () => {
     useSessionMock.mockReset()
     signOutMock.mockReset()
     useThemeMock.mockReset()
+    usePathnameMock.mockReset()
+    usePathnameMock.mockReturnValue('/home')
     getUserByEmailMock.mockReset()
     getUserByEmailMock.mockResolvedValue({
       id: 'u1',
@@ -315,6 +320,42 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: /song videos/i })).toHaveAttribute('href', '/videos')
   })
 
+  it.each([
+    ['/home', /my spelling lists/i],
+    ['/lists', /my spelling lists/i],
+    ['/lists/abc123', /my spelling lists/i],
+    ['/display', /present/i],
+    ['/display/abc123', /present/i],
+    ['/videos', /song videos/i],
+  ])('fills the current section and marks it aria-current on %s', (pathname, activeName) => {
+    mockSignedIn()
+    usePathnameMock.mockReturnValue(pathname)
+    render(<Header />)
+
+    const active = screen.getByRole('link', { name: activeName })
+    expect(active).toHaveAttribute('aria-current', 'page')
+    expect(active).toHaveClass('bg-chunk-leaf')
+    for (const name of [/my spelling lists/i, /present/i, /song videos/i]) {
+      const link = screen.getByRole('link', { name })
+      if (link !== active) {
+        expect(link).not.toHaveAttribute('aria-current')
+        expect(link).toHaveClass('bg-card')
+      }
+    }
+  })
+
+  it.each<[string | null]>([['/profile'], [null]])('fills no section outside the nav sections (%s)', (pathname) => {
+    mockSignedIn()
+    usePathnameMock.mockReturnValue(pathname as never)
+    render(<Header />)
+
+    for (const name of [/my spelling lists/i, /present/i, /song videos/i]) {
+      const link = screen.getByRole('link', { name })
+      expect(link).not.toHaveAttribute('aria-current')
+      expect(link).toHaveClass('bg-card')
+    }
+  })
+
   it('opens the share lists dialog from the menu', () => {
     mockSignedIn()
     render(<Header />)
@@ -372,13 +413,13 @@ describe('Header', () => {
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/profile')
   })
 
-  it('links to version, analytics, and feedback from the menu', () => {
+  it('links to version and feedback from the menu, with no analytics link for teachers', () => {
     mockSignedIn()
     render(<Header />)
 
     openMenu()
     expect(screen.getByRole('menuitem', { name: 'Version' })).toHaveAttribute('href', '/version')
-    expect(screen.getByRole('menuitem', { name: 'Analytics' })).toHaveAttribute('href', '/analytics')
+    expect(screen.queryByRole('menuitem', { name: 'Analytics' })).not.toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Give feedback' })).toHaveAttribute('href', '/feedback')
   })
 
@@ -775,7 +816,7 @@ describe('Header', () => {
     expect(menu.getByRole('button', { name: /theme:/i })).toBeInTheDocument()
     expect(menu.getByRole('button', { name: /get help/i })).toBeInTheDocument()
     expect(menu.getByRole('link', { name: /version/i })).toHaveAttribute('href', '/version')
-    expect(menu.getByRole('link', { name: /analytics/i })).toHaveAttribute('href', '/analytics')
+    expect(menu.queryByRole('link', { name: /analytics/i })).not.toBeInTheDocument()
     expect(menu.getByRole('button', { name: /sign out/i })).toBeInTheDocument()
   })
 

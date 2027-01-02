@@ -5,10 +5,10 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 import { EmailAuthCard } from '../_components/email-auth-card'
 import { AuthFeedback } from '../_components/auth-feedback'
+import { AuthField, useAuthValidation, validateCode } from '../_components/auth-field'
 import { reportError } from '@/lib/report-error'
 
 const ERROR_COPY: Record<string, string> = {
@@ -29,10 +29,12 @@ function EmailVerifyForm() {
   const [isResending, setIsResending] = useState(false)
   const [resent, setResent] = useState(false)
   const [verified, setVerified] = useState(false)
+  const validation = useAuthValidation({ code: validateCode })
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorCode(null)
+    if (!validation.validate({ code })) return
     setIsLoading(true)
     try {
       const response = await fetch('/api/auth/email/verify', {
@@ -106,7 +108,7 @@ function EmailVerifyForm() {
 
   return (
     <EmailAuthCard title="Check your email" subtitle="Enter the 6-digit code we sent you.">
-      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
+      <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-5">
         {errorCode ? <AuthFeedback tone="error">{ERROR_COPY[errorCode] ?? FALLBACK_ERROR}</AuthFeedback> : null}
         {resent ? <AuthFeedback tone="success">New code sent. Check your email.</AuthFeedback> : null}
         <p className="text-sm leading-6 text-muted-foreground">
@@ -115,8 +117,7 @@ function EmailVerifyForm() {
             Use a different email
           </Link>
         </p>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="code">Verification code</Label>
+        <AuthField id="code" label="Verification code" error={validation.errors.code}>
           <Input
             id="code"
             name="code"
@@ -126,10 +127,14 @@ function EmailVerifyForm() {
             required
             placeholder="123456"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => {
+              setCode(event.target.value)
+              validation.clearError('code')
+            }}
             disabled={isLoading}
+            {...validation.inputProps('code')}
           />
-        </div>
+        </AuthField>
         <Button type="submit" className="mt-2 w-full" disabled={isLoading}>
           {isLoading ? (
             <>

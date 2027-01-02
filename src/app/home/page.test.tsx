@@ -219,16 +219,17 @@ describe('Home page (/home)', () => {
     expect(screen.queryByRole('status', { name: 'Loading dashboard' })).not.toBeInTheDocument()
   })
 
-  it('navigates to the new-list page when New list is clicked', async () => {
+  it('navigates to the new-list page when the create action is clicked', async () => {
     mockSession({ user: { email: 'a@b.c', name: 'Donray' } }, 'authenticated')
     stubFetch(async () => ({ ok: true, json: async () => ({ user: { id: 'u1' } }) }))
 
     render(<HomePage />)
 
+    // No lists yet, so the single create action is the empty-state CTA.
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'New list' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Create your first list' })).toBeInTheDocument()
     })
-    fireEvent.click(screen.getByRole('button', { name: 'New list' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create your first list' }))
     expect(mockPush).toHaveBeenCalledWith('/lists/new')
   })
 

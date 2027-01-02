@@ -7,10 +7,10 @@ import { getProviders, signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 import { EmailAuthCard } from '../_components/email-auth-card'
 import { AuthFeedback } from '../_components/auth-feedback'
+import { AuthField, useAuthValidation, validateEmail, validatePassword } from '../_components/auth-field'
 import { reportError } from '@/lib/report-error'
 
 // Machine-readable codes thrown by the email-password provider's authorize().
@@ -29,6 +29,7 @@ function EmailSignInForm() {
   const [errorCode, setErrorCode] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [providerReady, setProviderReady] = useState<boolean | null>(null)
+  const validation = useAuthValidation({ email: validateEmail, password: validatePassword })
 
   useEffect(() => {
     getProviders()
@@ -39,6 +40,7 @@ function EmailSignInForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorCode(null)
+    if (!validation.validate({ email, password })) return
     setIsLoading(true)
     try {
       const result = await signIn('email-password', { email, password, redirect: false, callbackUrl: '/home' })
@@ -86,10 +88,9 @@ function EmailSignInForm() {
           </Link>
         </AuthFeedback>
       ) : (
-        <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
+        <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-5">
           {feedback}
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+          <AuthField id="email" label="Email" error={validation.errors.email}>
             <Input
               id="email"
               name="email"
@@ -98,12 +99,15 @@ function EmailSignInForm() {
               required
               placeholder="you@school.org"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                validation.clearError('email')
+              }}
               disabled={isLoading}
+              {...validation.inputProps('email')}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Password</Label>
+          </AuthField>
+          <AuthField id="password" label="Password" error={validation.errors.password}>
             <Input
               id="password"
               name="password"
@@ -111,10 +115,14 @@ function EmailSignInForm() {
               autoComplete="current-password"
               required
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                validation.clearError('password')
+              }}
               disabled={isLoading}
+              {...validation.inputProps('password')}
             />
-          </div>
+          </AuthField>
           <Button type="submit" className="mt-2 w-full" disabled={isLoading}>
             {isLoading ? (
               <>

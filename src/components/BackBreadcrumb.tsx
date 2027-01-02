@@ -45,7 +45,7 @@ export default function BackBreadcrumb({
     // the repo's 44px preferred target) while the equal negative margin
     // keeps the in-flow box and the header geometry exactly unchanged; the
     // visible link text stays text-sized and nothing shifts.
-    'inline-flex items-center gap-1.5 rounded-lg py-3 -my-3 text-[14px] font-semibold text-muted-foreground outline-none transition hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60',
+    'inline-flex items-center gap-1.5 rounded-lg py-3 -my-3 text-[15px] font-semibold text-muted-foreground outline-none transition hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/60',
     className
   )
 

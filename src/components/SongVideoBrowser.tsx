@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import {
   PATTERN_VIDEOS,
   getPatternGroups,
@@ -16,13 +17,10 @@ import {
 import { useBlockedVideos } from '@/hooks/useBlockedVideos'
 import { getVideoLibrary } from '@/lib/video-library-api'
 import { reportError } from '@/lib/report-error'
+import { countLabel } from '@/lib/plural'
 import type { PatternVideo } from '@/models/WordList'
 import SongVideoCard from './SongVideoCard'
 import PatternVideoModal from './PatternVideoModal'
-
-/** Native select styling matched to the Input component. */
-const SELECT_CLASSNAME =
-  'flex h-12 w-full rounded-xl border-2 border-line bg-card px-4 py-2 text-base text-ink outline-none transition focus-visible:border-sky-deep focus-visible:ring-[3px] focus-visible:ring-ring/40'
 
 /** One row of the browse grid: a bank entry or one of her own pasted videos. */
 interface BrowserVideo {
@@ -151,11 +149,10 @@ export default function SongVideoBrowser() {
         </div>
         <div className="space-y-1.5 sm:w-64">
           <Label htmlFor="song-video-group">Filter by pattern group</Label>
-          <select
+          <Select
             id="song-video-group"
             value={group ?? ''}
             onChange={(event) => setGroup(event.target.value === '' ? null : event.target.value)}
-            className={SELECT_CLASSNAME}
           >
             <option value="">All patterns</option>
             {groups.map((g) => (
@@ -163,12 +160,12 @@ export default function SongVideoBrowser() {
                 {g.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
       <p className="text-sm text-muted-foreground" role="status">
-        Showing {entries.length} of {collection.length} videos
+        Showing {entries.length} of {countLabel(collection.length, 'video')}
       </p>
 
       {loading ? (

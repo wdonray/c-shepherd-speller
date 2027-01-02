@@ -40,6 +40,15 @@ describe('PATTERN_VIDEOS data invariants', () => {
     }
   })
 
+  it('keeps display titles clean: no hashtags, emoji, or SEO suffix chains', () => {
+    for (const entry of PATTERN_VIDEOS) {
+      expect(entry.title, entry.videoId).not.toMatch(/#[A-Za-z]/)
+      expect(entry.title, entry.videoId).not.toContain('|')
+      expect(entry.title, entry.videoId).not.toMatch(/\p{Extended_Pictographic}/u)
+      expect(entry.title, entry.videoId).not.toContain('  ')
+    }
+  })
+
   it('spot-checks known pattern coverage', () => {
     expect(getVideosForPattern('ai').map((v) => v.videoId)).toContain('GdmcWQCbqY8')
     expect(getVideosForPattern('ee').map((v) => v.videoId)).toEqual(

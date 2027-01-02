@@ -68,7 +68,7 @@ describe('ClassroomSelector', () => {
       'px-4',
       'rounded-xl',
       'border-2',
-      'border-line',
+      'border-input',
       'bg-card',
       'text-base',
       'appearance-none',

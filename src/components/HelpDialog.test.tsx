@@ -48,9 +48,9 @@ describe('HelpDialog', () => {
   it('expands FAQ items when clicked', () => {
     render(<HelpDialog isOpen onClose={vi.fn()} />)
     const summary = screen.getByText('What is a pattern chart?')
-    expect(screen.queryByText(/Wider columns are more common spellings/)).not.toBeVisible()
+    expect(screen.queryByText(/The most common spelling comes first/)).not.toBeVisible()
     fireEvent.click(summary)
-    expect(screen.getByText(/Wider columns are more common spellings/)).toBeVisible()
+    expect(screen.getByText(/The most common spelling comes first/)).toBeVisible()
   })
 
   it('renders all five FAQ questions', () => {

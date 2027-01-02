@@ -234,7 +234,7 @@ export default function PatternVideoModal({
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-ink">{title}</DialogTitle>
-          <DialogDescription className="text-[14px] text-muted-foreground">
+          <DialogDescription className="text-[15px] text-muted-foreground">
             {onChange ? 'Play a song for the class, or attach videos to this pattern.' : browseDescription}
           </DialogDescription>
         </DialogHeader>
@@ -242,7 +242,7 @@ export default function PatternVideoModal({
         {saveError && (
           <p
             role="alert"
-            className="rounded-2xl border-2 border-coral bg-coral-soft p-4 text-[14px] font-bold text-coral-ink"
+            className="rounded-2xl border-2 border-coral bg-coral-soft p-4 text-[15px] font-bold text-coral-ink"
           >
             {saveError}
           </p>
@@ -293,7 +293,7 @@ export default function PatternVideoModal({
                 {onChange ? `Attached videos (${videos.length})` : 'Videos'}
               </h3>
               {videos.length === 0 ? (
-                <p className="rounded-2xl border-2 border-dashed border-line p-4 text-[14px] text-muted-foreground">
+                <p className="rounded-2xl border-2 border-dashed border-line p-4 text-[15px] text-muted-foreground">
                   {onChange
                     ? 'No videos attached yet. Add one from the suggestions below, or paste a YouTube link.'
                     : 'No videos in this collection yet.'}
@@ -403,7 +403,7 @@ export default function PatternVideoModal({
                       })}
                     </ul>
                   ) : (
-                    <p className="text-[14px] text-muted-foreground">No videos matched your search.</p>
+                    <p className="text-[15px] text-muted-foreground">No videos matched your search.</p>
                   ))}
               </section>
             )}

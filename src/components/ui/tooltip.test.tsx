@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
+import { IconTooltip, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
 
 const renderOpenTooltip = (contentClassName?: string) => {
   render(
@@ -45,5 +45,19 @@ describe('TooltipContent', () => {
     const content = renderOpenTooltip('custom-tip')
     expect(content).toHaveClass('custom-tip')
     expect(content).toHaveClass('text-background')
+  })
+})
+
+describe('IconTooltip', () => {
+  it('shows the label when the icon control receives focus', async () => {
+    render(
+      <IconTooltip label="Lock pattern ai">
+        <button type="button" aria-label="Lock pattern ai">
+          icon
+        </button>
+      </IconTooltip>
+    )
+    fireEvent.focus(screen.getByRole('button', { name: 'Lock pattern ai' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Lock pattern ai')
   })
 })

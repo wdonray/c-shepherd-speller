@@ -15,9 +15,7 @@ export default function FeedbackPage() {
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Report an issue or request a feature
       </h1>
-      <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">
-        Describe the problem or the idea below. It is emailed directly to the PatternSpell developer.
-      </p>
+      <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">Describe the problem or the idea below.</p>
       <div className="mt-8">
         <FeedbackForm />
       </div>

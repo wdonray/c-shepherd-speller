@@ -128,4 +128,15 @@ describe('EmailResetPasswordPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong.')
   })
+
+  it('shows inline errors instead of native bubbles on an empty submit', () => {
+    renderWithEmail('teacher@school.org')
+
+    fireEvent.click(screen.getByRole('button', { name: /update password/i }))
+
+    expect(screen.getByText('Enter the code from your email.')).toBeInTheDocument()
+    expect(screen.getByText('Choose a password.')).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByLabelText(/reset code/i))
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

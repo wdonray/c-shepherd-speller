@@ -109,20 +109,26 @@ describe('Dashboard', () => {
     expect(screen.getByRole('status', { name: 'Loading dashboard' })).toBeInTheDocument()
   })
 
-  it('shows quick action buttons', async () => {
-    getLists.mockResolvedValue([])
+  it('shows one primary action with Practice and Present demoted beside it', async () => {
+    getLists.mockResolvedValue([list])
     render(<Dashboard {...defaultProps} />)
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'New list' })).toBeInTheDocument()
     })
-    expect(screen.getByRole('link', { name: 'Practice' })).toHaveAttribute('href', '/practice')
-    expect(screen.getByRole('link', { name: 'Present' })).toHaveAttribute('href', '/display')
+    const quickActions = screen.getByRole('region', { name: 'Quick actions' })
+    expect(within(quickActions).getByRole('link', { name: 'Practice' })).toHaveAttribute('href', '/practice')
+    expect(within(quickActions).getByRole('link', { name: 'Present' })).toHaveAttribute('href', '/display')
+    // New list is the only large filled action; Practice and Present are
+    // quiet ghost links, not competing buttons.
+    expect(within(quickActions).getByRole('button', { name: 'New list' })).toHaveClass('h-14')
+    expect(within(quickActions).getByRole('link', { name: 'Practice' })).not.toHaveClass('h-14')
+    expect(within(quickActions).getByRole('link', { name: 'Present' })).not.toHaveClass('h-14')
   })
 
   it('calls onNewList when New list is clicked', async () => {
     const onNewList = vi.fn()
-    getLists.mockResolvedValue([])
+    getLists.mockResolvedValue([list])
     render(<Dashboard {...defaultProps} onNewList={onNewList} />)
 
     await waitFor(() => {
@@ -139,7 +145,14 @@ describe('Dashboard', () => {
     await waitFor(() => {
       expect(screen.getByText('No word lists yet')).toBeInTheDocument()
     })
-    expect(screen.getAllByRole('button', { name: 'Create your first list' })).toHaveLength(2)
+    // One create action in total, and no Practice or Present until a
+    // list exists to practice or present.
+    expect(screen.getAllByRole('button', { name: 'Create your first list' })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'New list' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Practice' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Present' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/odd ducks/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/present the chart to your class, with every word visible at once/i)).toBeInTheDocument()
     expect(screen.getByText(/Getting started with pattern-based spelling/)).toBeInTheDocument()
     expect(screen.getByText(/One pattern learned is dozens of words spelled/)).toBeInTheDocument()
     expect(screen.getByText(/PatternSpell works with the program you already teach/)).toBeInTheDocument()
@@ -154,9 +167,9 @@ describe('Dashboard', () => {
     render(<Dashboard {...defaultProps} onNewList={onNewList} />)
 
     await waitFor(() => {
-      expect(screen.getAllByRole('button', { name: 'Create your first list' })[0]).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Create your first list' })).toBeInTheDocument()
     })
-    fireEvent.click(screen.getAllByRole('button', { name: 'Create your first list' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Create your first list' }))
     expect(onNewList).toHaveBeenCalled()
   })
 
@@ -168,6 +181,8 @@ describe('Dashboard', () => {
       expect(screen.getByText('My word lists (1)')).toBeInTheDocument()
     })
     expect(screen.getByText('Week 5: Long A')).toBeInTheDocument()
+    // The getting started guide is for new teachers only.
+    expect(screen.queryByText(/Getting started with pattern-based spelling/)).not.toBeInTheDocument()
   })
 
   it('links to the full lists page', async () => {
@@ -546,13 +561,11 @@ describe('Dashboard song videos (issues #401, #439)', () => {
     expect(within(dialogEl).queryByLabelText('Search videos by title or channel')).not.toBeInTheDocument()
     expect(within(dialogEl).getByRole('button', { name: 'Add to list' })).toBeInTheDocument()
     // The clicked video plays immediately.
-    const frame = screen.getByTitle('When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song')
+    const frame = screen.getByTitle('When Two Vowels Go Walking (Vowel Teams)')
     expect(frame.tagName).toBe('IFRAME')
     expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/GdmcWQCbqY8?rel=0&cc_load_policy=1')
     fireEvent.click(screen.getByRole('button', { name: 'Back to videos' }))
-    expect(
-      screen.queryByTitle('When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song')
-    ).not.toBeInTheDocument()
+    expect(screen.queryByTitle('When Two Vowels Go Walking (Vowel Teams)')).not.toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'Song videos' })).not.toBeInTheDocument()
   })
@@ -578,6 +591,9 @@ describe('Dashboard song videos (issues #401, #439)', () => {
     expect(loading.querySelectorAll('div.aspect-video')).toHaveLength(3)
     // One browse-all button placeholder.
     expect(loading.querySelectorAll('div.h-11.w-56')).toHaveLength(1)
+    // The getting-started guide is not mirrored: it only shows before
+    // the first list, which the skeleton cannot know in advance.
+    expect(loading.textContent).not.toContain('Getting started')
   })
 
   describe('hidden videos (issue #443)', () => {
@@ -599,7 +615,7 @@ describe('Dashboard song videos (issues #401, #439)', () => {
       expect(blockVideo).toHaveBeenCalledWith(
         expect.objectContaining({
           videoId: 'GdmcWQCbqY8',
-          title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+          title: 'When Two Vowels Go Walking (Vowel Teams)',
         })
       )
     })

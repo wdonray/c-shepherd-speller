@@ -1,8 +1,11 @@
 /**
  * Curated bank of phonics song videos per spelling pattern (issue #401).
  *
- * Every entry was verified via YouTube oEmbed: video IDs, titles, and
- * channel names are verbatim and never invented. The bank is local data;
+ * Every entry was verified via YouTube oEmbed: video IDs and channel
+ * names are verbatim and never invented. Titles are cleaned for display
+ * (design audit finding 16): hashtags, emoji, channel names, and SEO
+ * suffixes are stripped, keeping the pattern the song teaches, since the
+ * channel already shows on its own line. The bank is local data;
  * the in-app search searches this bank plus the teacher's own attached
  * videos, never the live YouTube index.
  */
@@ -23,25 +26,25 @@ export interface PatternVideoEntry {
 export const PATTERN_VIDEOS: PatternVideoEntry[] = [
   {
     videoId: 'GdmcWQCbqY8',
-    title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+    title: 'When Two Vowels Go Walking (Vowel Teams)',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['ai', 'ay', 'ea', 'ie', 'oa', 'ue'],
   },
   {
     videoId: 'mxVWScxsOsc',
-    title: 'Silent E | Phonics Song for Kids | Jack Hartmann',
+    title: 'Silent E',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['a_e', 'i_e', 'o_e', 'u_e'],
   },
   {
     videoId: 'ZfbWOTCgRE0',
-    title: 'The Vowel Teams Song  | The Long E Sound | Phonics Song',
+    title: 'The Vowel Teams Song: Long E',
     channel: 'Scratch Garden',
     patterns: ['ee', 'ea'],
   },
   {
     videoId: '5q65IDzLhds',
-    title: 'Long E Teams | Phonics for Kids | Long E Words | English Reading Practice',
+    title: 'Long E Teams (ee, ea)',
     channel: 'Bright Learning world',
     patterns: ['ee', 'ea'],
   },
@@ -53,85 +56,85 @@ export const PATTERN_VIDEOS: PatternVideoEntry[] = [
   },
   {
     videoId: 'QSU9Y-NYJDk',
-    title: 'Learn "EE" & "EA" Phonics! Spin the Wheel Reading Game for Kids (Lesson 1)',
+    title: 'EE and EA Phonics Game',
     channel: 'Spin the Wheel',
     patterns: ['ee', 'ea'],
   },
   {
     videoId: 'NK8_Tvu6bJk',
-    title: 'Digraphs | Phonics Song for Children | Phonemic Awareness | Jack Hartmann',
+    title: 'Digraphs Song',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['sh', 'th', 'ch', 'wh'],
   },
   {
     videoId: 'vJWKudfRipc',
-    title: 'SH Digraph Sound | SH Song and Practice | ABC Phonics Song with Sounds for Children',
+    title: 'SH Digraph Sound',
     channel: "Rock 'N Learn",
     patterns: ['sh'],
   },
   {
     videoId: 'x5KapgWPxxE',
-    title: 'ch sh th (PHONICS) | digraphs | LEARN ENGLISH | REVISION',
+    title: 'CH, SH, and TH Digraphs',
     channel: 'Auntie Ruth',
     patterns: ['ch', 'sh', 'th'],
   },
   {
     videoId: 'cXxn8UVLAH0',
-    title: 'Phonics for Kids 🗣 The Voiceless TH Sound 👍 Phonics in English 🌊',
+    title: 'The Voiceless TH Sound',
     channel: 'Smile and Learn - English',
     patterns: ['th'],
   },
   {
     videoId: 'Lep6kF_s8eQ',
-    title: 'Digraph Rap | Phonics Digraph Song for Kids | Fun Kids English',
+    title: 'Digraph Rap',
     channel: 'Fun Kids English',
     patterns: ['sh', 'ch', 'ou'],
   },
   {
     videoId: 'qEgggBAF_nw',
-    title: 'Digraph CK - 4 Minute Phonics',
+    title: 'Digraph CK',
     channel: '4 Minute Phonics',
     patterns: ['ck'],
   },
   {
     videoId: 'Xi2gD3TsmTg',
-    title: 'Bossy-R Pirate | AR | Phonics Garden',
+    title: 'Bossy-R Pirate (AR)',
     channel: 'Phonics Garden',
     patterns: ['ar'],
   },
   {
     videoId: 'DHC-GWFNSL0',
-    title: 'The Rules of Bossy "R" | StoryBots: Learn to Read | Netflix Jr',
+    title: 'The Rules of Bossy R',
     channel: 'Netflix Jr.',
     patterns: ['ar', 'or', 'er', 'ir', 'ur'],
   },
   {
     videoId: 'mr6TitJodII',
-    title: 'Bossy R! | ER, IR and UR Words | Jack Hartmann',
+    title: 'Bossy R: ER, IR, and UR Words',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['er', 'ir', 'ur'],
   },
   {
     videoId: 'XSOVfpapSXA',
-    title: 'The Diphthong Song | Jack Hartmann| How to Sing Diphthongs',
+    title: 'The Diphthong Song',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['oi', 'oy', 'ou', 'ow', 'au', 'aw'],
   },
   {
     videoId: '8vAd5qEGqdM',
-    title: 'The Sound of aw - au / Phonics Mix! Paw, draw, yawn, pawn, August, launch, applaud and sauce.',
+    title: 'The Sound of AW and AU',
     channel: 'English4abc',
     patterns: ['au', 'aw'],
   },
   {
     videoId: 'KGZFmW3uPJE',
-    title: "Letter A | Alphabet Song for Kids | Let's Learn About The Alphabet | Phonics Song | Jack Hartmann",
+    title: 'Letter A Song',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['a'],
   },
   {
     videoId: '0Au0bE0WxBc',
-    title: 'Vowel Sound Workout | Phonics Song for Kids | Exercise and Movement Song | Jack Hartmann',
+    title: 'Vowel Sound Workout',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['a', 'e', 'i', 'o', 'u'],
   },
@@ -140,115 +143,115 @@ export const PATTERN_VIDEOS: PatternVideoEntry[] = [
   // titles and channels are verbatim and never invented.
   {
     videoId: '94eOpBrVmwY',
-    title: 'Digraphs/Final Sound/The Engma Sound /ng/Phonics Song',
+    title: 'NG Digraph: The Final Sound',
     channel: 'English4abc',
     patterns: ['ng'],
   },
   {
     videoId: 'd272ehgASnI',
-    title: '-NG Sound Song - Phonics Song For Kids | Smiley Rhymes',
+    title: 'NG Sound Song',
     channel: 'Smiley Rhymes',
     patterns: ['ng'],
   },
   {
     videoId: '9K70YXyyJ_M',
-    title: "How To Use 'NG' in Words | StoryBots: Learn to Read | Netflix Jr",
+    title: 'How to Use NG in Words',
     channel: 'Netflix Jr.',
     patterns: ['ng'],
   },
   {
     videoId: 'yqVqNaIZHOw',
-    title: 'Digraphs / Consonant Digraphs / The Letters C+K+CK / Phonics Song',
+    title: 'CK Digraph (C + K)',
     channel: 'English4abc',
     patterns: ['ck'],
   },
   {
     videoId: 'rGOtW405L1o',
-    title: 'WH Digraph Sound | WH Song and Practice | ABC Phonics Song with Sounds for Children',
+    title: 'WH Digraph Sound',
     channel: "Rock 'N Learn",
     patterns: ['wh'],
   },
   {
     videoId: 'atUdWa0UqAM',
-    title: 'Digraphs/ The Sound of "wh" /  Phonics Song',
+    title: 'The Sound of WH',
     channel: 'English4abc',
     patterns: ['wh'],
   },
   {
     videoId: 'bp8arskkcXg',
-    title: 'Look Out for Bossy R | Fun Phonics Song for Kids | English Song for Children | Jack Hartmann',
+    title: 'Look Out for Bossy R',
     channel: 'Jack Hartmann Kids Music Channel',
     patterns: ['ar', 'or', 'er', 'ir', 'ur'],
   },
   {
     videoId: 'Eq2pUspQo0g',
-    title: 'Digraph Rap #2 | Phonics Digraph Song for Kids | Fun Kids English',
+    title: 'Digraph Rap #2',
     channel: 'Fun Kids English',
     patterns: ['ar', 'ir', 'or', 'ow'],
   },
   {
     videoId: 'HILiE1m1rP0',
-    title: 'How Do "OI" & "OY" Sound? | StoryBots: Learn to Read | Netflix Jr',
+    title: 'How Do OI and OY Sound?',
     channel: 'Netflix Jr.',
     patterns: ['oi', 'oy'],
   },
   {
     videoId: 'p63GORjHBN0',
-    title: 'Long vowel pair OY Sound Song l Phonics for English Education',
+    title: 'OY Sound Song',
     channel: 'Hello Carrie',
     patterns: ['oy'],
   },
   {
     videoId: '1ZZ6mVwuvRE',
-    title: 'Digraph Rap #3 | Phonics Digraph Song for Kids | Fun Kids English',
+    title: 'Digraph Rap #3',
     channel: 'Fun Kids English',
     patterns: ['oy', 'ai', 'ow', 'ay'],
   },
   {
     videoId: 'fR-BLFZyAWs',
-    title: 'The Vowel Song (a e i o u)',
+    title: 'The Vowel Song (a, e, i, o, u)',
     channel: 'Maple Leaf Learning',
     patterns: ['a', 'e', 'i', 'o', 'u'],
   },
   {
     videoId: '4TjcT7Gto3U',
-    title: 'The Vowel Song: Long and Short Vowel Sounds | English Songs | Scratch Garden',
+    title: 'The Vowel Song: Long and Short Vowels',
     channel: 'Scratch Garden',
     patterns: ['i', 'o', 'u'],
   },
   {
     videoId: 'd-fjJBdXR0E',
-    title: "Between the Lions:  What's Cooking? - Hot Chop Drop Soup",
+    title: "Between the Lions: What's Cooking?",
     channel: 'BTLfanatic',
     patterns: ['o'],
   },
   {
     videoId: 'lhikrG4PJfQ',
-    title: 'Phonics Songs - Group 4 (ai,Jj,oa,ie,ee,or) #primaryworld #jollyphonics #phonics',
+    title: 'Phonics Songs Group 4 (ai, oa, ie, ee, or)',
     channel: 'Primary World',
     patterns: ['ai', 'oa', 'ie', 'ee', 'or'],
   },
   {
     videoId: 'eoy1JXYPn6w',
-    title: 'ay | Fun Phonics | How to Read | Made by Kids vs Phonics',
+    title: 'AY: How to Read',
     channel: 'Kids vs Life',
     patterns: ['ay'],
   },
   {
     videoId: 'ozEKeEN5uKc',
-    title: 'Word Families Song | A Y AY! | Hip-Hop Action Song for Kids | Learning Song',
+    title: 'Word Families Song: AY',
     channel: 'Miss Nina - Music & Movement for Preschool',
     patterns: ['ay'],
   },
   {
     videoId: 'OPGs-RdA6dM',
-    title: 'Long Vowel Sounds | ue, ew | Phonics Songs and Stories | Learn to Read',
+    title: 'Long Vowel Sounds: UE and EW',
     channel: 'Little Fox - Kids Stories and Songs',
     patterns: ['ue'],
   },
   {
     videoId: 'QxhF1RZdAIc',
-    title: 'ue | Fun Phonics | How to Read | Made by Kids vs Phonics',
+    title: 'UE: How to Read',
     channel: 'Kids vs Life',
     patterns: ['ue'],
   },

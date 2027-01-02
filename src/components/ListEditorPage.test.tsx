@@ -76,6 +76,17 @@ const list: WordList = {
   updatedAt: '2026-10-06T00:00:00.000Z',
 }
 
+/**
+ * Pattern cards start with Details collapsed (design audit finding 9);
+ * most tests exercise the controls inside, so shared renders open every
+ * card's disclosure first.
+ */
+function expandAllDetails() {
+  for (const button of screen.queryAllByRole('button', { name: /^More details/ })) {
+    fireEvent.click(button)
+  }
+}
+
 async function renderReady(overrides: Partial<WordList> = {}) {
   getList.mockResolvedValue({ ...list, ...overrides })
   const result = render(
@@ -85,6 +96,7 @@ async function renderReady(overrides: Partial<WordList> = {}) {
     </>
   )
   await screen.findByRole('heading', { name: 'Week 5: Long A' })
+  expandAllDetails()
   return result
 }
 
@@ -725,7 +737,7 @@ describe('ListEditorPage', () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
-    fireEvent.change(screen.getByLabelText('Grade level'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText('Grade level (optional)'), { target: { value: '2' } })
 
     await waitForSave()
     expect(updateList).toHaveBeenCalledWith('l1', expect.objectContaining({ gradeLevel: '2' }))
@@ -779,7 +791,7 @@ describe('ListEditorPage', () => {
     expect(screen.queryByText('Nothing to save')).not.toBeInTheDocument()
   })
 
-  it('shows Saved again after a second save, without ever returning to Nothing to save (issue #417)', async () => {
+  it('shows Saved again after a second save (issue #417)', async () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
@@ -934,7 +946,7 @@ describe('ListEditorPage', () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady({ gradeLevel: undefined })
 
-    expect(screen.getByLabelText('Grade level')).toHaveValue('')
+    expect(screen.getByLabelText('Grade level (optional)')).toHaveValue('')
     expect(screen.queryByText('Grade 1')).not.toBeInTheDocument()
   })
 
@@ -942,7 +954,7 @@ describe('ListEditorPage', () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
-    fireEvent.change(screen.getByLabelText('Grade level'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Grade level (optional)'), { target: { value: '' } })
 
     await waitForSave()
     expect(updateList).toHaveBeenCalledWith('l1', expect.objectContaining({ gradeLevel: undefined }))
@@ -965,54 +977,61 @@ describe('ListEditorPage', () => {
     await waitFor(() => expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument())
   })
 
-  it('always shows the floating save card, even when nothing changed (issue #409)', async () => {
+  it('always shows the save status under the title, even when nothing changed (design audit finding 9)', async () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
-    // Idle and clean: the floating card is still present, reporting the
-    // "nothing changed" status, so the teacher always has confidence in
-    // the state of the form.
-    expect(screen.getByText('Nothing to save')).toBeInTheDocument()
+    // Idle and clean: the indicator is present from first load, reading
+    // "Saved" because the list on screen matches what is stored. The old
+    // floating "Nothing to save" pill is gone.
+    expect(screen.getByText('Saved')).toBeInTheDocument()
+    expect(screen.queryByText('Nothing to save')).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('List name'), { target: { value: 'Renamed' } })
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
     await waitForSave()
     await waitFor(() => expect(screen.getByText('Saved')).toBeInTheDocument())
-    // Once a save succeeds the card sits on "Saved" (issue #417); the
-    // "nothing changed" status belongs to first load only.
-    expect(screen.queryByText('Nothing to save')).not.toBeInTheDocument()
   })
 
-  it('floats the save status box bottom-right without taking layout space', async () => {
+  it('keeps the save status in a reserved row under the title, never floating', async () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady()
 
     // The live region stays mounted from page load (so screen readers never
-    // miss the first announcement); only the pill inside comes and goes.
+    // miss the first announcement) and reserves its row height, so status
+    // changes never shift the form below.
     const region = document.querySelector('div[aria-live="polite"]')
     expect(region).toBeInTheDocument()
-    expect(region?.className).toMatch(/(^|\s)fixed(\s|$)/)
-    expect(region?.className).toMatch(/pointer-events-none/)
-    expect(region?.className).toMatch(/bottom-/)
-    expect(region?.className).toMatch(/right-/)
-    expect(region?.className).toMatch(/z-40/)
+    expect(region?.className).not.toMatch(/(^|\s)fixed(\s|$)/)
+    expect(region?.className).toMatch(/min-h-6/)
+    // The indicator sits with the title, above the form fields.
+    const title = screen.getByRole('heading', { name: 'Week 5: Long A' })
+    expect(title.compareDocumentPosition(region!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      region!.compareDocumentPosition(screen.getByLabelText('List name')) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
 
-    // Idle and clean (issue #409): the card is always present, showing the
-    // "nothing changed" status.
-    expect(screen.getByText('Nothing to save')).toBeInTheDocument()
+    expect(screen.getByText('Saved')).toBeInTheDocument()
     expect(screen.queryByText('Saving...')).not.toBeInTheDocument()
     expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument()
-    expect(screen.queryByText('Saved')).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('List name'), { target: { value: 'Renamed' } })
     await waitFor(() => expect(screen.getByText('Saved')).toBeInTheDocument())
-
-    // position: fixed takes the box out of the page flow, so it can never
-    // push content around when it appears, changes, or disappears.
     const box = screen.getByText('Saved').closest('div')
     expect(box).toHaveAttribute('aria-live', 'polite')
   })
 
-  it('shows the unsaved pattern count in the floating box', async () => {
+  it('shows a Present button beside Worksheets in the editor header (design audit finding 9)', async () => {
+    await renderReady()
+    const present = screen.getByRole('link', { name: 'Present' })
+    expect(present).toHaveAttribute('href', '/display?list=l1')
+    const worksheets = screen.getByRole('link', { name: 'Worksheets' })
+    expect(worksheets).toHaveAttribute('href', '/lists/l1/worksheets')
+    // Present comes first in the header actions.
+    expect(present.compareDocumentPosition(worksheets) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows the unsaved pattern count in the save status', async () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
     await renderReady({ patterns: [] })
 
@@ -1023,7 +1042,7 @@ describe('ListEditorPage', () => {
     expect(screen.getByText('Unsaved changes (2 patterns)')).toBeInTheDocument()
   })
 
-  it('keeps the floating Unsaved changes box up after a failed save', async () => {
+  it('keeps the Unsaved changes status up after a failed save', async () => {
     updateList.mockRejectedValue(new Error('network down'))
     await renderReady()
 
@@ -1032,7 +1051,7 @@ describe('ListEditorPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Something went wrong. Please try again.')).toBeInTheDocument()
     })
-    // The error toast already fired; the floating box stays on Unsaved changes.
+    // The error toast already fired; the status stays on Unsaved changes.
     expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
   })
 
@@ -1137,6 +1156,7 @@ describe('ListEditorPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '+ Add a pattern' }))
     expect(screen.getByText('Unsaved changes (1 pattern)')).toBeInTheDocument()
 
+    expandAllDetails()
     fireEvent.click(screen.getByRole('button', { name: 'Delete this pattern' }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
@@ -1153,7 +1173,7 @@ describe('ListEditorPage', () => {
     await renderReady()
     expect(screen.queryByText('Unsaved')).not.toBeInTheDocument()
 
-    // The floating save status carries the save state; the card itself shows
+    // The save status under the title carries the save state; the card itself shows
     // no Unsaved badge, before the save lands or after.
     // Two edits in a row: the second re-marks an already-marked pattern.
     fireEvent.change(screen.getByLabelText('Pattern spelling'), { target: { value: 'ai' } })
@@ -1647,7 +1667,8 @@ describe('ListEditorPage per-pattern rule editor (issue #313)', () => {
     render(<ListEditorPage listId="l1" />)
     await screen.findByRole('heading', { name: 'Week 5: Long A' })
     // The rule affordance lives on each pattern card now; there is no
-    // standalone Rules section.
+    // standalone Rules section. Details starts collapsed, so open it first.
+    expandAllDetails()
     await screen.findByRole('button', { name: /^(Add|Edit) rule for a_e$/ })
   }
 
@@ -1920,6 +1941,7 @@ describe('ListEditorPage per-pattern rule editor (issue #313)', () => {
     getList.mockResolvedValue({ ...list, classId: 'c1' })
     render(<ListEditorPage listId="l1" />)
     await screen.findByRole('heading', { name: 'Week 5: Long A' })
+    expandAllDetails()
     await screen.findByRole('button', { name: /^(Add|Edit) rule for a_e$/ })
 
     const select = screen.getByLabelText('Classroom')
@@ -2013,6 +2035,7 @@ describe('ListEditorPage per-pattern rule editor (issue #313)', () => {
     getList.mockResolvedValue({ ...list, classId: 'c1' })
     const { unmount } = render(<ListEditorPage listId="l1" />)
     await screen.findByRole('heading', { name: 'Week 5: Long A' })
+    expandAllDetails()
     await screen.findByRole('button', { name: /^(Add|Edit) rule for a_e$/ })
 
     unmount()
@@ -2096,6 +2119,7 @@ describe('ListEditorPage per-pattern rule editor (issue #313)', () => {
     })
     render(<ListEditorPage listId="l1" />)
     await screen.findByRole('heading', { name: 'Week 5: Long A' })
+    expandAllDetails()
     await screen.findByRole('button', { name: 'Edit rule for a_e' })
     await screen.findByRole('button', { name: 'Edit rule for ai' })
 
@@ -2135,7 +2159,7 @@ describe('ListEditorPage per-pattern rule editor (issue #313)', () => {
     it('does not mark a field blurred without changes, even while another edit is pending', async () => {
       await renderReady()
       const nameInput = screen.getByLabelText('List name')
-      const gradeInput = screen.getByLabelText('Grade level')
+      const gradeInput = screen.getByLabelText('Grade level (optional)')
 
       fireEvent.change(nameInput, { target: { value: 'Week 6: Long A' } })
       fireEvent.focus(gradeInput)

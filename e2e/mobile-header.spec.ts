@@ -6,7 +6,7 @@ import { ensureE2EUser, sessionCookie } from './helpers/auth'
  * Mobile header menu. Below the md breakpoint the header collapses to ONE
  * menu entry point: the hamburger button opens a bottom sheet with an
  * account header, a Navigate group, an Account group, and the footer
- * actions (Version, Analytics, Sign out). The avatar account menu trigger
+ * actions (Version, Give feedback, Sign out). The avatar account menu trigger
  * is desktop-only (hidden below md), so there is never a second menu-like
  * control beside the hamburger.
  */
@@ -56,7 +56,8 @@ test.describe('mobile header menu', () => {
     await expect(menu.getByRole('button', { name: /theme:/i })).toBeVisible()
     await expect(menu.getByRole('button', { name: /get help/i })).toBeVisible()
     await expect(menu.getByRole('link', { name: 'Version' })).toBeVisible()
-    await expect(menu.getByRole('link', { name: 'Analytics' })).toBeVisible()
+    // Analytics is owner-only by direct URL; teachers never see a link.
+    await expect(menu.getByRole('link', { name: 'Analytics' })).toHaveCount(0)
     await expect(menu.getByRole('button', { name: /sign out/i })).toBeVisible()
 
     // Escape closes the menu.

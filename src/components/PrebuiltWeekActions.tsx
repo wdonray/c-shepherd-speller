@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { createList, notifyListsChanged } from '@/lib/lists-api'
 import { prebuiltGradeLabel, type PrebuiltWeek } from '@/lib/prebuilt-lists'
 import { cn } from '@/lib/utils'
+import { countLabel } from '@/lib/plural'
 import PullPatternsModal from './PullPatternsModal'
 
 type CopyState =
@@ -81,7 +82,7 @@ export default function PrebuiltWeekActions({ week }: { week: PrebuiltWeek }) {
           {copyState.listName} is now in your lists
         </p>
         <p className="mt-1 text-[15px] text-muted-foreground">
-          {copyState.patternCount} patterns, {copyState.wordCount} words, ready to edit.
+          {countLabel(copyState.patternCount, 'pattern')}, {countLabel(copyState.wordCount, 'word')}, ready to edit.
         </p>
         <Button className="mt-3" onClick={() => router.push(`/lists/${copyState.listId}`)}>
           Open my list

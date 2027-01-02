@@ -54,6 +54,13 @@ describe('PatternChartDisplay', () => {
     expect(within(aE).getByText('long a')).toBeInTheDocument()
   })
 
+  it('renders the chart title as the page heading only when titleHeading is set', () => {
+    const { rerender } = render(<PatternChartDisplay list={list} />)
+    expect(screen.queryByRole('heading', { name: 'Week 5: Long A' })).not.toBeInTheDocument()
+    rerender(<PatternChartDisplay list={list} titleHeading />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Week 5: Long A' })).toBeInTheDocument()
+  })
+
   it('sorts patterns without a frequency last and shows no power bar for them (issue #548)', () => {
     const mixed: WordList = {
       ...list,
@@ -67,6 +74,9 @@ describe('PatternChartDisplay', () => {
     const eigh = screen.getByRole('region', { name: 'Pattern eigh' })
     const ay = screen.getByRole('region', { name: 'Pattern ay' })
     expect(eigh.compareDocumentPosition(ay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // A pattern with no frequency still counts as its own last level, so
+    // the order label shows.
+    expect(screen.getByText('Most common spelling first')).toBeInTheDocument()
     expect(within(ay).queryByTestId('frequency-row')).not.toBeInTheDocument()
     expect(within(ay).queryByRole('img', { name: /Frequency:/ })).not.toBeInTheDocument()
   })
@@ -94,8 +104,11 @@ describe('PatternChartDisplay', () => {
   })
 
   it('falls back to Untitled list when the list has no name', () => {
-    render(<PatternChartDisplay list={{ ...list, name: '' }} />)
+    const { rerender } = render(<PatternChartDisplay list={{ ...list, name: '' }} />)
     expect(screen.getByText('Untitled list')).toBeInTheDocument()
+    // The heading variant (finding 21) carries the same fallback.
+    rerender(<PatternChartDisplay list={{ ...list, name: '' }} titleHeading />)
+    expect(screen.getByRole('heading', { name: 'Untitled list' })).toBeInTheDocument()
   })
 
   it('labels a not-yet-named pattern column Untitled pattern instead of rendering an empty heading', () => {
@@ -167,6 +180,30 @@ describe('PatternChartDisplay', () => {
       expect(row).toHaveClass('flex')
       expect(row).not.toHaveClass('grid', 'mx-auto', 'max-w-[1400px]', 'justify-center')
     })
+  })
+
+  it('labels the frequency order under the title when frequencies differ (design audit finding 8)', () => {
+    // The order is deliberate (issue #98), so the chart says so instead of
+    // silently differing from the editor order.
+    render(<PatternChartDisplay list={list} />)
+    expect(screen.getByText('Most common spelling first')).toBeInTheDocument()
+  })
+
+  it('omits the order label when every pattern shares a frequency level', () => {
+    const sameLevel: WordList = {
+      ...list,
+      patterns: list.patterns.map((p) => ({ ...p, frequency: 'common' as const })),
+    }
+    render(<PatternChartDisplay list={sameLevel} />)
+    expect(screen.queryByText('Most common spelling first')).not.toBeInTheDocument()
+  })
+
+  it('omits the order label for a single pattern and on the print poster', () => {
+    const { unmount } = render(<PatternChartDisplay list={{ ...list, patterns: [list.patterns[0]] }} />)
+    expect(screen.queryByText('Most common spelling first')).not.toBeInTheDocument()
+    unmount()
+    render(<PatternChartDisplay list={list} variant="print" />)
+    expect(screen.queryByText('Most common spelling first')).not.toBeInTheDocument()
   })
 
   it('does not render a helper caption under the chart (issue #373)', () => {
@@ -652,9 +689,13 @@ describe('PatternChartDisplay', () => {
 
     it('shows the unscoped rule under the chart header, display-only', () => {
       render(<PatternChartDisplay list={listWithRule} />)
-      // Issue #411: one label per column, on the filled slot and the empty one.
-      expect(screen.getAllByText('The rule:')).toHaveLength(2)
+      // Design audit finding 8: only the filled slot carries a label. The
+      // empty column shows no box, just an invisible reserved slot so its
+      // word chips stay level with the filled column.
+      expect(screen.getAllByText('The rule:')).toHaveLength(1)
       expect(screen.getByText('Magic e.')).toBeInTheDocument()
+      expect(screen.queryByText('No rule yet')).not.toBeInTheDocument()
+      expect(screen.getByTestId('rule-slot-reserved')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
     })
@@ -666,14 +707,14 @@ describe('PatternChartDisplay', () => {
       expect(screen.queryByText('Magic e.')).not.toBeInTheDocument()
     })
 
-    it('shows a No rule yet placeholder when there is no rule', () => {
+    it('shows no empty rule box when no pattern has a rule (design audit finding 8)', () => {
       render(<PatternChartDisplay list={list} />)
-      // One placeholder per pattern column, keeping every column the same size.
-      // Issue #411: the empty slot still shows the label so columns line up
-      // with the filled rule cards.
-      expect(screen.getAllByText('No rule yet')).toHaveLength(3)
-      expect(screen.getAllByText('The rule:')).toHaveLength(3)
+      // No visible placeholder and no reserved slot either: with nothing to
+      // line up against, the columns carry no dead space at all.
+      expect(screen.queryByText('No rule yet')).not.toBeInTheDocument()
+      expect(screen.queryByText('The rule:')).not.toBeInTheDocument()
       expect(screen.queryByText('Our class figured out:')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('rule-slot-reserved')).not.toBeInTheDocument()
     })
 
     it('shows no placeholder in the print variant', () => {
@@ -699,8 +740,8 @@ describe('PatternChartDisplay', () => {
 
     it('shows rules by default when showRules is not provided', () => {
       render(<PatternChartDisplay list={listWithRule} />)
-      // Issue #411: the empty slot shows the label too.
-      expect(screen.getAllByText('The rule:')).toHaveLength(2)
+      // Only the filled slot shows a label; the empty column stays blank.
+      expect(screen.getAllByText('The rule:')).toHaveLength(1)
       expect(screen.getByText('Magic e.')).toBeInTheDocument()
     })
 
@@ -728,7 +769,12 @@ describe('PatternChartDisplay', () => {
       const onSaveRule = vi.fn().mockResolvedValue(undefined)
       render(<PatternChartDisplay list={listWithRule} onSaveRule={onSaveRule} />)
       // Pattern ai has no rule; the pencil opens the same editor with an empty draft.
-      expect(screen.getByRole('button', { name: 'Edit rule for ai' })).toBeInTheDocument()
+      // Design audit finding 8: it sits in the header buttons, not in an
+      // empty rule box.
+      const pencil = screen.getByRole('button', { name: 'Edit rule for ai' })
+      expect(pencil).toBeInTheDocument()
+      expect(pencil.closest('[data-testid="pattern-header-buttons"]')).not.toBeNull()
+      expect(pencil.closest('figure')).toBeNull()
     })
 
     it('opens the rule editor modal from the empty-slot pencil and saves the new rule (issue #410)', async () => {
@@ -837,7 +883,7 @@ describe('PatternChartDisplay', () => {
 describe('PatternChartDisplay song videos (issue #401)', () => {
   const video = {
     videoId: 'GdmcWQCbqY8',
-    title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+    title: 'When Two Vowels Go Walking (Vowel Teams)',
     channel: 'Jack Hartmann Kids Music Channel',
     source: 'curated' as const,
   }
@@ -913,7 +959,7 @@ describe('PatternChartDisplay song videos (issue #401)', () => {
 describe('PatternChartDisplay song video save errors (issue #401)', () => {
   const video = {
     videoId: 'GdmcWQCbqY8',
-    title: 'When Two Vowels Go Walking | Jack Hartmann Vowel Teams Song | Vowels Song',
+    title: 'When Two Vowels Go Walking (Vowel Teams)',
     channel: 'Jack Hartmann Kids Music Channel',
     source: 'curated' as const,
   }
