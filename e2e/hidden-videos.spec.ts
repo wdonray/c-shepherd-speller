@@ -23,7 +23,9 @@ test.describe('hidden videos', () => {
     await expect(page.getByRole('heading', { name: 'Song videos' })).toBeVisible()
     await expect(page.getByRole('button', { name: `Play ${cardTitle}` })).toBeVisible()
 
-    // Hide it from the card.
+    // Hide it from the card. Hide is demoted to a hover reveal on the
+    // card (design audit finding 16), so hover the card first.
+    await page.getByRole('button', { name: `Play ${cardTitle}` }).hover()
     await page.getByRole('button', { name: `Hide ${cardTitle}` }).click()
     await expect(page.getByRole('button', { name: `Play ${cardTitle}` })).not.toBeVisible()
 
