@@ -180,7 +180,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -195,7 +195,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -209,7 +209,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -226,7 +226,7 @@ describe('DisplayMode', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Exit sort' }))
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -308,7 +308,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -323,7 +323,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     // Issue #379: the pattern sound always renders under the pattern name.
     expect(screen.getAllByText('long a')).toHaveLength(1)
@@ -828,7 +828,7 @@ describe('DisplayMode', () => {
     // chart stays on screen.
     expect(screen.queryByRole('link', { name: 'Present a list' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Exit full screen' })).not.toBeInTheDocument()
-    expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     // Leaving full screen brings the header back.
     act(() => {
       Object.defineProperty(document, 'fullscreenElement', { configurable: true, writable: true, value: null })
@@ -846,7 +846,7 @@ describe('DisplayMode', () => {
     render(<DisplayMode />)
 
     await waitFor(() => {
-      expect(within(screen.getByRole('main')).getByText('Week 5')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Week 5' })).toBeInTheDocument()
     })
     act(() => {
       Object.defineProperty(document, 'fullscreenElement', {
