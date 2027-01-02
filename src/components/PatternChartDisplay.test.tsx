@@ -104,8 +104,11 @@ describe('PatternChartDisplay', () => {
   })
 
   it('falls back to Untitled list when the list has no name', () => {
-    render(<PatternChartDisplay list={{ ...list, name: '' }} />)
+    const { rerender } = render(<PatternChartDisplay list={{ ...list, name: '' }} />)
     expect(screen.getByText('Untitled list')).toBeInTheDocument()
+    // The heading variant (finding 21) carries the same fallback.
+    rerender(<PatternChartDisplay list={{ ...list, name: '' }} titleHeading />)
+    expect(screen.getByRole('heading', { name: 'Untitled list' })).toBeInTheDocument()
   })
 
   it('labels a not-yet-named pattern column Untitled pattern instead of rendering an empty heading', () => {

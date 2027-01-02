@@ -29,6 +29,9 @@ test.describe('song videos modal on mobile', () => {
     const { list } = await response.json()
 
     await page.goto(`/lists/${list.id as string}`)
+    // Song videos live behind the pattern card's More details disclosure
+    // (design audit finding 9).
+    await page.getByRole('button', { name: 'More details for pattern ai' }).click()
     await page.getByRole('button', { name: 'Manage song videos for pattern ai' }).click()
 
     const dialog = page.getByRole('dialog', { name: 'Song videos for pattern ai' })

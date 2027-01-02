@@ -15,6 +15,9 @@ test.describe('clearing spelling rules', () => {
 
   async function clearRuleOnListPage(page: Page, listId: string, ruleText?: string) {
     await page.goto(`/lists/${listId}`)
+    // The rule editor lives behind the pattern card's More details
+    // disclosure (design audit finding 9).
+    await page.getByRole('button', { name: 'More details for pattern a_e' }).click()
     const row = page.getByRole('button', { name: /rule for a_e/i }).first()
     await expect(row).toBeVisible()
     if (ruleText) {
@@ -63,6 +66,7 @@ test.describe('clearing spelling rules', () => {
 
     // Reload: the rule must still be gone (persisted, not just hidden).
     await page.reload()
+    await page.getByRole('button', { name: 'More details for pattern a_e' }).click()
     const row = page.getByRole('button', { name: /rule for a_e/i }).first()
     await expect(row).toBeVisible()
     await expect(row).toContainText('Add a rule')
@@ -90,6 +94,7 @@ test.describe('clearing spelling rules', () => {
     await clearRuleOnListPage(page, listId, 'When a word has a_e, the a says its name.')
 
     await page.reload()
+    await page.getByRole('button', { name: 'More details for pattern a_e' }).click()
     const row = page.getByRole('button', { name: /rule for a_e/i }).first()
     await expect(row).toBeVisible()
     await expect(row).toContainText('Add a rule')

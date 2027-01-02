@@ -15,7 +15,9 @@ test.describe('hidden videos', () => {
   })
 
   test('hide from a browse card, then unhide from profile settings', async ({ page }) => {
-    const cardTitle = 'Digraph CK - 4 Minute Phonics'
+    // Cleaned display title (design audit finding 16); the verbatim
+    // YouTube title stays in the bank data only.
+    const cardTitle = 'Digraph CK'
 
     await page.goto('/videos')
     await expect(page.getByRole('heading', { name: 'Song videos' })).toBeVisible()
@@ -68,6 +70,9 @@ test.describe('hidden videos', () => {
     const { list } = await response.json()
 
     await page.goto(`/lists/${list.id as string}`)
+    // Song videos live behind the pattern card's More details disclosure
+    // (design audit finding 9).
+    await page.getByRole('button', { name: 'More details for pattern ai' }).click()
     await page.getByRole('button', { name: 'Manage song videos for pattern ai' }).click()
     const dialog = page.getByRole('dialog', { name: 'Song videos for pattern ai' })
     await expect(dialog).toBeVisible()

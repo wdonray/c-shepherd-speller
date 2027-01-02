@@ -82,7 +82,9 @@ export default function FeedbackForm() {
   }
 
   function clearAttachment() {
-    if (attachmentInputRef.current) attachmentInputRef.current.value = ''
+    // The input is always mounted alongside the Remove button that calls
+    // this, so the ref is set (same pattern as ImportExportDialog).
+    ;(attachmentInputRef.current as HTMLInputElement).value = ''
     setAttachment(null)
     setFieldErrors((prev) => ({ ...prev, attachment: undefined }))
   }
