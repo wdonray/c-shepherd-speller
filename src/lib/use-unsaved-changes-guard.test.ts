@@ -247,10 +247,10 @@ describe('useUnsavedChangesGuard', () => {
       const { result, onRequestLeave } = renderGuard(true)
       act(() => {
         result.current.depart(() => {
-          window.history.go(-2)
+          window.history.go(-1)
         })
       })
-      expect(goSpy).toHaveBeenCalledWith(-2)
+      expect(goSpy).toHaveBeenCalledWith(-1)
       onRequestLeave.mockClear()
       dispatchPopState()
       expect(onRequestLeave).not.toHaveBeenCalled()
