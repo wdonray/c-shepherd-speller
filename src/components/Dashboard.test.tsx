@@ -5,6 +5,7 @@ import Dashboard from './Dashboard'
 import { clearActivity, logActivity } from '@/lib/activity'
 import { LISTS_CHANGED_EVENT } from '@/lib/lists-api'
 import { HttpError } from '@/lib/error-toast'
+import { PATTERN_VIDEOS, searchSongVideos } from '@/data/pattern-videos'
 import type { WordList } from '@/models/WordList'
 
 const { getLists } = vi.hoisted(() => ({
@@ -15,6 +16,33 @@ vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
 
 const { reportError } = vi.hoisted(() => ({ reportError: vi.fn() }))
 vi.mock('@/lib/report-error', () => ({ reportError }))
+
+const { useBlockedVideos } = vi.hoisted(() => ({ useBlockedVideos: vi.fn() }))
+vi.mock('@/hooks/useBlockedVideos', () => ({ useBlockedVideos }))
+
+interface MockBlockedVideos {
+  blockedVideos: { videoId: string; title: string; channel?: string }[]
+  blockedVideoIds: Set<string>
+  isLoaded: boolean
+  userId: string | null
+  blockVideo: ReturnType<typeof vi.fn>
+  unblockVideo: ReturnType<typeof vi.fn>
+}
+
+function mockBlockedVideos(overrides: Partial<MockBlockedVideos> = {}) {
+  const blockVideo = vi.fn()
+  const unblockVideo = vi.fn()
+  useBlockedVideos.mockReturnValue({
+    blockedVideos: [],
+    blockedVideoIds: new Set<string>(),
+    isLoaded: true,
+    userId: 'u1',
+    blockVideo,
+    unblockVideo,
+    ...overrides,
+  })
+  return { blockVideo, unblockVideo }
+}
 
 vi.mock('next/link', () => ({
   default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
@@ -52,6 +80,7 @@ describe('Dashboard', () => {
     vi.clearAllMocks()
     clearActivity()
     mockSession('Donray Williams')
+    mockBlockedVideos()
   })
 
   it('greets the teacher by first name', async () => {
@@ -476,7 +505,7 @@ describe('Dashboard', () => {
   })
 })
 
-describe('Dashboard song videos link', () => {
+describe('Dashboard song videos (issues #401, #439)', () => {
   const defaultProps = {
     onNewList: vi.fn(),
     onEditList: vi.fn(),
@@ -486,28 +515,140 @@ describe('Dashboard song videos link', () => {
     vi.clearAllMocks()
     clearActivity()
     mockSession('Donray Williams')
+    mockBlockedVideos()
   })
 
-  it('offers one quiet link to the videos page instead of a browse section', async () => {
-    getLists.mockResolvedValue([list])
+  async function loadDashboard() {
+    getLists.mockResolvedValue([])
     render(<Dashboard {...defaultProps} />)
     await waitFor(() => {
-      expect(screen.getByText('My word lists (1)')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Song videos' })).toBeInTheDocument()
     })
-    expect(screen.getByRole('link', { name: 'Browse song videos' })).toHaveAttribute('href', '/videos')
-    // No search box, no video cards, no spotlight heading on the dashboard.
-    expect(screen.queryByLabelText('Search song videos')).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Song videos' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Play / })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Hide / })).not.toBeInTheDocument()
+  }
+
+  it('shows the spotlight with three featured videos, a search box, and a browse-all link', async () => {
+    await loadDashboard()
+    const section = screen.getByRole('region', { name: 'Song videos' })
+    // Three featured picks, not the whole bank.
+    expect(within(section).getAllByRole('button', { name: /^Play / })).toHaveLength(3)
+    expect(screen.getByRole('button', { name: /Play When Two Vowels Go Walking/ })).toBeInTheDocument()
+    // One search box replaces the chip wall.
+    expect(within(section).queryByRole('group', { name: 'Filter videos by pattern' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Search song videos')).toBeInTheDocument()
+    // One link to the full catalog.
+    const browseAll = screen.getByRole('link', { name: `Browse all ${PATTERN_VIDEOS.length} song videos` })
+    expect(browseAll).toHaveAttribute('href', '/videos')
   })
 
-  it('skeleton has no song video or getting started placeholders', () => {
+  it('search narrows the spotlight and the browse link carries the query', async () => {
+    await loadDashboard()
+    fireEvent.change(screen.getByLabelText('Search song videos'), { target: { value: 'Jack Hartmann' } })
+    const section = screen.getByRole('region', { name: 'Song videos' })
+    const expected = searchSongVideos('Jack Hartmann')
+    expect(expected.length).toBeGreaterThan(3)
+    expect(within(section).getAllByRole('button', { name: /^Play / })).toHaveLength(3)
+    const link = screen.getByRole('link', { name: `See all ${expected.length} matching videos` })
+    expect(link).toHaveAttribute('href', '/videos?q=Jack%20Hartmann')
+  })
+
+  it('opens the player modal in browse-only mode from a video card', async () => {
+    await loadDashboard()
+    fireEvent.click(screen.getByRole('button', { name: /Play When Two Vowels Go Walking/ }))
+    const dialogEl = screen.getByRole('dialog', { name: 'Song videos' })
+    // Browse-only: no suggestions, search, paste, or remove controls. The
+    // signed-in teacher does get the add-to-list flow (issue #449).
+    expect(within(dialogEl).queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument()
+    expect(within(dialogEl).queryByLabelText('Search videos by title or channel')).not.toBeInTheDocument()
+    expect(within(dialogEl).getByRole('button', { name: 'Add to list' })).toBeInTheDocument()
+    // The clicked video plays immediately.
+    const frame = screen.getByTitle('When Two Vowels Go Walking (Vowel Teams)')
+    expect(frame.tagName).toBe('IFRAME')
+    expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/GdmcWQCbqY8?rel=0&cc_load_policy=1')
+    fireEvent.click(screen.getByRole('button', { name: 'Back to videos' }))
+    expect(screen.queryByTitle('When Two Vowels Go Walking (Vowel Teams)')).not.toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Song videos' })).not.toBeInTheDocument()
+  })
+
+  it('hides the Add to list button in the player modal for signed-out visitors', async () => {
+    mockSession()
+    render(<Dashboard {...defaultProps} />)
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Song videos' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Play When Two Vowels Go Walking/ }))
+    const dialogEl = screen.getByRole('dialog', { name: 'Song videos' })
+    expect(within(dialogEl).queryByRole('button', { name: 'Add to list' })).not.toBeInTheDocument()
+  })
+
+  it('skeleton mirrors the song video spotlight while loading', () => {
     getLists.mockImplementation(() => new Promise(() => {}))
     render(<Dashboard {...defaultProps} />)
     const loading = screen.getByRole('status', { name: 'Loading dashboard' })
-    expect(loading.querySelectorAll('div.aspect-video')).toHaveLength(0)
-    expect(loading.querySelectorAll('div.h-12')).toHaveLength(0)
+    // One search box placeholder instead of chip placeholders.
+    expect(loading.querySelectorAll('div.h-12')).toHaveLength(1)
+    // Three card placeholders.
+    expect(loading.querySelectorAll('div.aspect-video')).toHaveLength(3)
+    // One browse-all button placeholder.
+    expect(loading.querySelectorAll('div.h-11.w-56')).toHaveLength(1)
+    // The getting-started guide is not mirrored: it only shows before
+    // the first list, which the skeleton cannot know in advance.
     expect(loading.textContent).not.toContain('Getting started')
+  })
+
+  describe('hidden videos (issue #443)', () => {
+    it('filters hidden videos out of the spotlight', async () => {
+      mockBlockedVideos({ blockedVideoIds: new Set(['GdmcWQCbqY8']) })
+      await loadDashboard()
+      const section = screen.getByRole('region', { name: 'Song videos' })
+      expect(within(section).getAllByRole('button', { name: /^Play / })).toHaveLength(2)
+      expect(screen.queryByRole('button', { name: /Play When Two Vowels Go Walking/ })).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: `Browse all ${PATTERN_VIDEOS.length - 1} song videos` })
+      ).toBeInTheDocument()
+    })
+
+    it('hides a video from its spotlight card', async () => {
+      const { blockVideo } = mockBlockedVideos()
+      await loadDashboard()
+      fireEvent.click(screen.getByRole('button', { name: /Hide When Two Vowels Go Walking/ }))
+      expect(blockVideo).toHaveBeenCalledWith(
+        expect.objectContaining({
+          videoId: 'GdmcWQCbqY8',
+          title: 'When Two Vowels Go Walking (Vowel Teams)',
+        })
+      )
+    })
+
+    it('shows no Hide buttons when signed out', async () => {
+      mockSession()
+      mockBlockedVideos({ userId: null })
+      await loadDashboard()
+      expect(screen.queryByRole('button', { name: /^Hide / })).not.toBeInTheDocument()
+    })
+
+    it('holds the loading state until the hidden-video list resolves', async () => {
+      mockBlockedVideos({ isLoaded: false })
+      getLists.mockResolvedValue([])
+      const { rerender } = render(<Dashboard {...defaultProps} />)
+      await waitFor(() => expect(getLists).toHaveBeenCalled())
+      // Lists are in, but the hidden-video list is not: still loading.
+      expect(screen.getByRole('status', { name: 'Loading dashboard' })).toBeInTheDocument()
+      mockBlockedVideos({ isLoaded: true })
+      rerender(<Dashboard {...defaultProps} />)
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { name: 'Song videos' })).toBeInTheDocument()
+      })
+    })
+
+    it('does not hold the loading state for signed-out visitors', async () => {
+      mockSession()
+      mockBlockedVideos({ isLoaded: false, userId: null })
+      getLists.mockResolvedValue([])
+      render(<Dashboard {...defaultProps} />)
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { name: 'Song videos' })).toBeInTheDocument()
+      })
+    })
   })
 })

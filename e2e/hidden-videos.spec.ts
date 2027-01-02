@@ -4,9 +4,9 @@ import { ensureE2EUser, sessionCookie } from './helpers/auth'
 
 /**
  * Hidden videos (issue #443). A teacher can hide a video they do not want
- * suggested: it disappears from the videos page, the pattern video
- * suggestions, and search results, and can be unhidden from the profile
- * settings list.
+ * suggested: it disappears from the home spotlight, the videos page, the
+ * pattern video suggestions, and search results, and can be unhidden from
+ * the profile settings list.
  */
 test.describe('hidden videos', () => {
   test.beforeEach(async ({ context }) => {
@@ -46,17 +46,18 @@ test.describe('hidden videos', () => {
     await expect(page.getByRole('button', { name: `Play ${cardTitle}` })).toBeVisible()
   })
 
-  test('home offers one quiet link to the videos page, not a browse section', async ({ page }) => {
+  test('home spotlight shows three featured videos with a browse-all link (issue #439)', async ({ page }) => {
     await page.goto('/home')
-    const link = page.getByRole('link', { name: 'Browse song videos' })
-    await expect(link).toBeVisible()
-    await expect(link).toHaveAttribute('href', '/videos')
-    // No spotlight cards or search box on the dashboard.
-    await expect(page.getByLabel('Search song videos')).not.toBeVisible()
-    await expect(page.getByRole('region', { name: 'Song videos' })).not.toBeVisible()
+    const spotlight = page.getByRole('region', { name: 'Song videos' })
+    await expect(spotlight).toBeVisible()
+    // Three cards, not the whole bank; no chip wall.
+    await expect(spotlight.getByRole('button', { name: /^Play / })).toHaveCount(3)
+    await expect(spotlight.getByLabel('Search song videos')).toBeVisible()
+    const browseAll = spotlight.getByRole('link', { name: /Browse all \d+ song videos/ })
+    await expect(browseAll).toHaveAttribute('href', '/videos')
 
     // The link reaches the full catalog.
-    await link.click()
+    await browseAll.click()
     await expect(page.getByRole('heading', { name: 'Song videos' })).toBeVisible()
     await expect(page.getByText(/Showing 38 of 38 videos/)).toBeVisible()
   })

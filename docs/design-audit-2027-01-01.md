@@ -23,9 +23,14 @@ here before undoing it.
 
 - **Dashboard simplification.** The dashboard had competing primary
   actions and a full song-video spotlight section. It now has one
-  primary action (New list), song videos demoted to one quiet link to
-  /videos, and an empty state whose only call to action is creating the
-  first list. The empty state no longer references removed features.
+  primary action (New list) and an empty state whose only call to
+  action is creating the first list. The empty state no longer
+  references removed features. **Override (Donray, Jan 1, 2027):** the
+  audit demoted song videos to one quiet link to /videos; Donray
+  reviewed the change and said "I like the videos on the home screen,"
+  so the spotlight section (search, three featured cards, browse-all
+  link) was restored below the lists. Videos stay on the home screen;
+  do not re-demote them without his say-so.
 - **Print poster toolbar.** The print route gained a screen-only Back
   and Print toolbar, so a teacher landing on the poster can get out or
   print without hunting. It never appears on paper.

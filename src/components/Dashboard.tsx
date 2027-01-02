@@ -8,8 +8,14 @@ import { Card } from '@/components/ui/card'
 import { getLists, LISTS_CHANGED_EVENT } from '@/lib/lists-api'
 import { HttpError } from '@/lib/error-toast'
 import { getActivity, greetingForHour, timeAgo, type ActivityEvent } from '@/lib/activity'
-import type { WordList } from '@/models/WordList'
+import { getFeaturedVideos, searchSongVideos, PATTERN_VIDEOS, type PatternVideoEntry } from '@/data/pattern-videos'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useBlockedVideos } from '@/hooks/useBlockedVideos'
+import type { WordList, PatternVideo } from '@/models/WordList'
 import WordListCard from './WordListCard'
+import PatternVideoModal from './PatternVideoModal'
+import SongVideoCard from './SongVideoCard'
 import { PatternMark } from './PatternMark'
 import { reportError } from '@/lib/report-error'
 
@@ -108,9 +114,11 @@ function RecentActivity({ events }: { events: ActivityEvent[] }) {
 
 /**
  * Teacher dashboard: greeting, one primary action (New list, with
- * Practice and Present demoted beside it), lists, and recent activity.
- * The getting started guide shows only before the first list exists, and
- * song videos are one quiet link to /videos, not a browse section.
+ * Practice and Present demoted beside it), lists, the song videos
+ * spotlight, and recent activity. The getting started guide shows only
+ * before the first list exists. The design audit proposed demoting song
+ * videos to one quiet link; Donray overrode that on Jan 1, 2027 ("I like
+ * the videos on the home screen"), so the section stays.
  *
  * The lists section previews the teacher's three most recently used lists.
  * Recency comes from the activity log (practiced, presented, created,
@@ -129,9 +137,10 @@ function lastActivityAt(list: WordList, events: ActivityEvent[]): number {
 /**
  * Dashboard skeleton. Mirrors the loaded layout for the common case (a
  * returning teacher with 1-3 lists): greeting plus the primary New list
- * action with Practice and Present demoted beside it, then the lists
- * header and card grid. The getting-started guide and the quiet song
- * videos link are not mirrored: the guide only appears for a teacher
+ * action with Practice and Present demoted beside it, the lists header
+ * and card grid, then the song videos spotlight (its layout is fixed:
+ * h2, subline, search box, three cards, browse-all button). The
+ * getting-started guide is not mirrored: it only appears for a teacher
  * with no lists, which the skeleton cannot know in advance, and guessing
  * either way would shift the page for the other group.
  */
@@ -189,12 +198,128 @@ export function DashboardSkeleton() {
           ))}
         </div>
       </div>
+      {/* Song videos: matches the loaded spotlight (h2 + subline + search + 3 cards + browse-all) */}
+      <div className="space-y-4" aria-hidden="true">
+        <div>
+          <div className="h-8 w-48 animate-pulse rounded-xl bg-line/60" />
+          <div className="mt-1 h-5 w-96 max-w-full animate-pulse rounded-lg bg-line/40" />
+        </div>
+        <div className="max-w-md space-y-1.5">
+          <div className="h-5 w-36 animate-pulse rounded-lg bg-line/40" />
+          <div className="h-12 w-full animate-pulse rounded-xl bg-line/40" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="overflow-hidden rounded-[20px] border-2 border-line">
+              <div className="aspect-video w-full animate-pulse bg-line/60" />
+              <div className="space-y-2 p-4">
+                <div className="h-5 w-full animate-pulse rounded-lg bg-line/60" />
+                <div className="h-4 w-1/2 animate-pulse rounded-lg bg-line/40" />
+                <div className="h-4 w-2/3 animate-pulse rounded-lg bg-line/40" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="h-11 w-56 animate-pulse rounded-2xl bg-line/40" />
+      </div>
     </div>
+  )
+}
+
+/**
+ * Song video spotlight (issues #401, #439): three featured picks plus one
+ * search box instead of the old chip wall, with a single "Browse all" link
+ * to the full /videos catalog. A card opens the player modal in
+ * browse-only mode (no attach or hide here; signed-in teachers get the
+ * add-to-list flow, issue #449). The collection is static local data, so
+ * it renders with no loading state of its own; the teacher's hidden videos
+ * (issue #443) arrive via props from Dashboard, which gates its skeleton
+ * on them so the card count never changes after first paint.
+ */
+function SongVideosSection({
+  blockedVideoIds,
+  onHideVideo,
+  canAddToList,
+}: {
+  /** Video IDs the teacher has hidden; filtered out of the spotlight. */
+  blockedVideoIds: Set<string>
+  /** Hide a video for this teacher; undefined for signed-out visitors. */
+  onHideVideo: ((video: { videoId: string; title: string; channel?: string }) => void) | undefined
+  /** Signed-in teachers get the "Add to list" flow in the player modal. */
+  canAddToList: boolean
+}) {
+  const [query, setQuery] = useState('')
+  const [playing, setPlaying] = useState<{ videos: PatternVideo[]; startId: string } | null>(null)
+
+  const visible = PATTERN_VIDEOS.filter((entry) => !blockedVideoIds.has(entry.videoId))
+  const matches = query.trim() ? searchSongVideos(query).filter((entry) => !blockedVideoIds.has(entry.videoId)) : null
+  const shown = (matches ?? getFeaturedVideos().filter((entry) => !blockedVideoIds.has(entry.videoId))).slice(0, 3)
+
+  const browseHref = query.trim() ? `/videos?q=${encodeURIComponent(query.trim())}` : '/videos'
+  const browseLabel = matches ? `See all ${matches.length} matching videos` : `Browse all ${visible.length} song videos`
+
+  const playEntry = (entry: PatternVideoEntry) => {
+    setPlaying({
+      videos: shown.map((e) => ({
+        videoId: e.videoId,
+        title: e.title,
+        channel: e.channel,
+        source: 'curated' as const,
+      })),
+      startId: entry.videoId,
+    })
+  }
+
+  return (
+    <section aria-label="Song videos" className="space-y-4">
+      <div>
+        <h2 className="text-2xl font-bold">Song videos</h2>
+        <p className="text-sm text-muted-foreground">
+          Phonics songs for spelling patterns. Pick one to play it, or add it to a pattern in one of your spelling
+          lists.
+        </p>
+      </div>
+      <div className="max-w-md space-y-1.5">
+        <Label htmlFor="song-video-search">Search song videos</Label>
+        <Input
+          id="song-video-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Song title, channel, or pattern (ai, sh, ar)"
+        />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((entry) => (
+          <SongVideoCard
+            key={entry.videoId}
+            entry={entry}
+            onPlay={playEntry}
+            onHide={onHideVideo ? (video) => onHideVideo(video) : undefined}
+          />
+        ))}
+      </div>
+      <div>
+        <Button variant="secondary" asChild>
+          <Link href={browseHref}>{browseLabel}</Link>
+        </Button>
+      </div>
+      {playing && (
+        <PatternVideoModal
+          title="Song videos"
+          videos={playing.videos}
+          startPlayingId={playing.startId}
+          canAddToList={canAddToList}
+          onClose={() => setPlaying(null)}
+        />
+      )}
+    </section>
   )
 }
 
 export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
   const { data: session, status } = useSession()
+  const { blockedVideoIds, blockVideo, userId, isLoaded: blockedLoaded } = useBlockedVideos()
   const [lists, setLists] = useState<WordList[]>([])
   const [listsLoading, setListsLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -261,10 +386,14 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
   const firstName = session?.user?.name?.trim().split(/\s+/)[0]
   const greeting = `${greetingForHour(new Date().getHours())}${firstName ? `, ${firstName}` : ''}`
 
-  // The skeleton stays up while the session is still resolving (issue
-  // #480) so the greeting never paints without the teacher's name and
-  // then shifts when the session lands.
-  const loading = listsLoading || status === 'loading'
+  // The hidden-video list changes the spotlight card count, so it
+  // resolves inside the same loading state as the lists: a second fetch
+  // after first paint would shift the page (issue #443). The skeleton
+  // also stays up while the session is still resolving (issue #480): the
+  // blocked-video load only starts once the session is authenticated, so
+  // rendering the dashboard on the lists alone would flash the skeleton
+  // back when the session flips.
+  const loading = listsLoading || status === 'loading' || (status === 'authenticated' && !blockedLoaded)
   const hasLists = lists.length > 0
 
   return (
@@ -337,17 +466,14 @@ export default function Dashboard({ onNewList, onEditList }: DashboardProps) {
             )}
           </section>
 
+          <SongVideosSection
+            blockedVideoIds={blockedVideoIds}
+            onHideVideo={userId ? (video) => void blockVideo(video) : undefined}
+            canAddToList={status === 'authenticated'}
+          />
+
           {!hasLists && <GettingStarted />}
 
-          <p className="text-sm text-muted-foreground">
-            <Link
-              href="/videos"
-              className="font-semibold text-sky-deep underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
-            >
-              Browse song videos
-            </Link>{' '}
-            Phonics songs for spelling patterns.
-          </p>
           <RecentActivity events={activity} />
         </>
       )}
