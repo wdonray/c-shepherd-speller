@@ -27,7 +27,7 @@ import {
   type SpellingPattern,
 } from '@/models/WordList'
 import { useUnsavedChangesGuard, type LeaveTarget } from '@/lib/use-unsaved-changes-guard'
-import { reportPageName } from '@/lib/navigation-history'
+import { readPreviousPage, reportPageName } from '@/lib/navigation-history'
 import { clearUnsavedFieldMarks, fieldSnapshotValue, markFieldUnsaved } from '@/lib/unsaved-field-marker'
 import PatternEditor from './PatternEditor'
 import ListColorPicker from './ListColorPicker'
@@ -584,10 +584,17 @@ export default function ListEditorPage({ listId }: { listId: string }) {
     depart(() => {
       if (target.kind === 'url') {
         router.push(target.url)
+      } else if (readPreviousPage()) {
+        // depart already popped the guard's sentinel with history.back(),
+        // so one more step lands on the page the teacher came from.
+        // go(-2) here overshot by one entry and could land on about:blank
+        // when the previous page was the first real entry (issue #598).
+        window.history.go(-1)
       } else {
-        // The guard re-armed its sentinel when the back button was pressed;
-        // depart already removed it, so step one more entry back to leave.
-        window.history.go(-2)
+        // Landed directly on the editor (fresh tab, bookmark): there is no
+        // in-app entry to step back to, so leave via the router instead of
+        // stepping past the start of the history stack.
+        router.push('/lists')
       }
     })
   }

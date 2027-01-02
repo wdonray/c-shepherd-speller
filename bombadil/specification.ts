@@ -84,14 +84,10 @@ export const patternColumnsHaveHeaders = always(
 )
 
 // Clicks Bombadil must not make: Sign out (ends the authenticated session
-// the run depends on), Leave without saving on the editor's unsaved-changes
-// dialog (confirming a back-button leave steps two history entries back,
-// which can land on about:blank past the start of the run's history and
-// end the run with "no actions available"; the dialog itself is still
-// exercised via Keep editing), the Privacy Policy/Terms of Service footer
-// links (static pages that otherwise soak up a third to a half of all
-// clicks), and links that leave the app for external sites.
-const blockedNames = /^(sign out|confirm sign out|leave without saving|privacy policy|terms of service)$/i
+// the run depends on), the Privacy Policy/Terms of Service footer links
+// (static pages that otherwise soak up a third to a half of all clicks),
+// and links that leave the app for external sites.
+const blockedNames = /^(sign out|confirm sign out|privacy policy|terms of service)$/i
 const blockedPaths = /(^|\/)(privacy|terms|auth\/signout)([?#]|$)/
 
 function isBlockedClick(fingerprint: Fingerprint): boolean {

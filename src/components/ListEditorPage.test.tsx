@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react'
 import ListEditorPage from './ListEditorPage'
 import { ErrorToaster } from './error-toaster'
+import { noteNavigation, resetNavigationHistoryForTests } from '@/lib/navigation-history'
 import type { WordList, SpellingPattern } from '@/models/WordList'
 
 const { getList, updateList, notifyListsChanged } = vi.hoisted(() => ({
@@ -1118,6 +1119,11 @@ describe('ListEditorPage', () => {
 
   it('goes back after confirming leave from the back button', async () => {
     updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
+    // Arrived from the lists page via in-app navigation (issue #504 trail).
+    window.sessionStorage.clear()
+    resetNavigationHistoryForTests()
+    noteNavigation('/lists', '/lists')
+    noteNavigation('/lists/l1', '/lists/l1')
     await renderReady()
 
     fireEvent.change(screen.getByLabelText('List name'), { target: { value: 'Renamed' } })
@@ -1130,10 +1136,46 @@ describe('ListEditorPage', () => {
     expect(screen.getByText('Leave without saving?')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Leave without saving' }))
-    expect(goSpy).toHaveBeenCalledWith(-2)
+    // depart() already pops the guard sentinel with history.back(), so one
+    // more step lands on the previous page. go(-2) overshot by one entry
+    // and could land on about:blank (issue #598).
+    expect(backSpy).toHaveBeenCalled()
+    expect(goSpy).toHaveBeenCalledWith(-1)
+    expect(pushMock).not.toHaveBeenCalled()
 
     goSpy.mockRestore()
     backSpy.mockRestore()
+    window.sessionStorage.clear()
+    resetNavigationHistoryForTests()
+  })
+
+  it('stays in the app after confirming leave when the editor was landed on directly', async () => {
+    updateList.mockImplementation(async (_id: string, data: object) => ({ ...list, ...data }))
+    // Fresh tab / bookmark straight to the editor: no in-app previous page.
+    window.sessionStorage.clear()
+    resetNavigationHistoryForTests()
+    noteNavigation('/lists/l1', '/lists/l1')
+    await renderReady()
+
+    fireEvent.change(screen.getByLabelText('List name'), { target: { value: 'Renamed' } })
+    const goSpy = vi.spyOn(window.history, 'go').mockImplementation(() => {})
+    const backSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    expect(screen.getByText('Leave without saving?')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Leave without saving' }))
+    // No history entry to step back to: navigate in-app instead of stepping
+    // past the start of the stack onto about:blank (issue #598).
+    expect(goSpy).not.toHaveBeenCalled()
+    expect(pushMock).toHaveBeenCalledWith('/lists')
+
+    goSpy.mockRestore()
+    backSpy.mockRestore()
+    window.sessionStorage.clear()
+    resetNavigationHistoryForTests()
   })
 
   it('closes the leave confirmation with Escape without navigating', async () => {
